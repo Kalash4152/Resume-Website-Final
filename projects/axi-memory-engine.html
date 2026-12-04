@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070707">
+  <title>AXI-Style Pipelined Memory Engine · Kalash Bheda</title>
+  <meta name="description" content="Case study: a pipelined FPGA memory subsystem integrating FIFO, dual-port RAM, and ROM behind AXI-style valid/ready handshaking, with debounced synchronized inputs, implemented and validated on the Arty A7.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AXI-Style Pipelined Memory Engine on FPGA">
+  <meta property="og:description" content="FIFO, dual-port RAM, and ROM behind valid/ready flow control, with clean RTL handshake discipline, validated on Arty A7.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- Command Palette -->
+  <div id="cmd-palette" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+    <div class="cmd-backdrop"></div>
+    <div class="cmd-box">
+      <div class="cmd-header">
+        <svg class="cmd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="cmd-input" type="text" placeholder="Search sections, projects…" autocomplete="off" spellcheck="false">
+        <kbd class="cmd-esc">ESC</kbd>
+      </div>
+      <ul id="cmd-results" role="listbox"></ul>
+      <div class="cmd-footer"><span>↑↓ navigate</span><span>↵ open</span><span>ESC close</span></div>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-text">kalash<span class="tld">.bheda</span></span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <ul class="nav-links" id="nav-menu">
+        <li>
+          <a href="../index.html#about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            About
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#flagship">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            Projects
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#experience">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            Experience
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#skills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            Skills
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#contact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            Contact
+          </a>
+        </li>
+        <li class="mobile-only-resume">
+          <a class="nav-cta btn-resume" href="../assets/Kalash-Bheda-Resume.pdf" target="_blank" rel="noopener">
+            Resume
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          </a>
+        </li>
+      </ul>
+      <a class="nav-cta btn-resume desktop-only-resume" href="../assets/Kalash-Bheda-Resume.pdf" target="_blank" rel="noopener">
+        Resume
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="cs-header">
+      <div class="container">
+        <a class="back" href="../index.html#work">← All work</a>
+        <span class="flagship-label">Case study · Personal project</span>
+        <h1>AXI-Style Pipelined Memory Engine</h1>
+        <p class="cs-sub">
+          A memory subsystem built from a FIFO, dual-port RAM, and ROM, unified behind AXI-style valid/ready flow control,
+          with properly conditioned physical inputs. Implemented and validated on the Arty A7.
+        </p>
+        <ul class="tags">
+          <li class="tag">Verilog</li><li class="tag">AXI Handshake</li><li class="tag">FIFO</li>
+          <li class="tag">Dual-Port RAM</li><li class="tag">ROM</li><li class="tag">Debouncing</li>
+          <li class="tag">Synchronizers</li><li class="tag">Arty A7</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="container cs-layout">
+        <nav class="cs-toc" aria-label="Case study sections">
+          <h2>Contents</h2>
+          <ol>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#problem">Problem</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#implementation">Implementation</a></li>
+            <li><a href="#verification">Verification</a></li>
+            <li><a href="#results">Results &amp; validation</a></li>
+            <li><a href="#learned">What I learned</a></li>
+          </ol>
+        </nav>
+
+        <div class="cs-content">
+          <section id="overview">
+            <h2><span class="num">01</span>Overview</h2>
+            <p>
+              This project builds a small memory subsystem the way real SoC blocks are built: every producer/consumer
+              boundary uses <strong>AXI-style valid/ready handshaking</strong>, storage elements (FIFO buffer,
+              dual-port RAM, ROM) sit behind clean interfaces, and the human-facing inputs, the push-buttons, are
+              debounced and synchronized before they're allowed anywhere near the datapath.
+            </p>
+            <p>
+              The goal was to internalize the flow-control discipline that underpins AXI and most on-chip protocols:
+              the pipeline advances only when <span class="mono">valid &amp;&amp; ready</span> holds, and no data is
+              dropped or duplicated inside the datapath.
+            </p>
+          </section>
+
+          <section id="problem">
+            <h2><span class="num">02</span>Problem</h2>
+            <p>
+              Moving data between pipeline stages that run at different readiness, a producer that bursts, a consumer
+              that stalls, is the fundamental problem of on-chip communication. Naïve designs either lose data
+              (producer writes while consumer isn't looking) or deadlock (both sides wait forever). The valid/ready
+              handshake solves this, but implementing it correctly has sharp edges:
+            </p>
+            <ul>
+              <li><span class="mono">valid</span> must not depend combinationally on <span class="mono">ready</span> (and vice versa) or you build combinational loops</li>
+              <li>A stalled transfer must hold its data stable until accepted</li>
+              <li>Back-pressure must propagate through every pipeline stage without bubbles or overruns</li>
+              <li>Asynchronous physical inputs (buttons) must be conditioned, because bounce and metastability both corrupt FSMs</li>
+            </ul>
+          </section>
+
+          <section id="architecture">
+            <h2><span class="num">03</span>Architecture</h2>
+            <figure class="figure">
+              <svg viewBox="0 0 760 300" role="img" aria-labelledby="axi-title" xmlns="http://www.w3.org/2000/svg">
+                <title id="axi-title">Block diagram: debounced and synchronized button inputs drive a control FSM. Data flows from a FIFO through dual-port RAM into a ROM lookup, with AXI-style valid/ready handshakes at each boundary.</title>
+                <style>
+                  .box { fill: #1b1b1b; stroke: #383838; }
+                  .box-acc { fill: rgba(153,153,153,0.10); stroke: #999999; }
+                  .lbl { fill: #ececec; font: 600 13px "IBM Plex Mono", monospace; }
+                  .sub { fill: #a4a4a4; font: 400 11px "IBM Plex Mono", monospace; }
+                  .wire { stroke: #999999; stroke-width: 1.6; fill: none; marker-end: url(#arrB); }
+                  .hs { fill: #757575; font: 500 10px "IBM Plex Mono", monospace; }
+                </style>
+                <defs>
+                  <marker id="arrB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#999999"/></marker>
+                </defs>
+
+                <rect class="box" x="24" y="40" width="140" height="56" rx="8"/>
+                <text class="lbl" x="36" y="63">Buttons</text>
+                <text class="sub" x="36" y="80">async, bouncy</text>
+
+                <rect class="box" x="24" y="130" width="140" height="56" rx="8"/>
+                <text class="lbl" x="36" y="153">Debounce +</text>
+                <text class="sub" x="36" y="170">2-FF synchronizer</text>
+
+                <rect class="box-acc" x="24" y="220" width="140" height="56" rx="8"/>
+                <text class="lbl" x="36" y="243">Control FSM</text>
+                <text class="sub" x="36" y="260">op sequencing</text>
+
+                <rect class="box" x="250" y="130" width="140" height="56" rx="8"/>
+                <text class="lbl" x="262" y="153">FIFO</text>
+                <text class="sub" x="262" y="170">input buffer</text>
+
+                <rect class="box-acc" x="460" y="130" width="140" height="56" rx="8"/>
+                <text class="lbl" x="472" y="153">Dual-port RAM</text>
+                <text class="sub" x="472" y="170">pipeline storage</text>
+
+                <rect class="box" x="250" y="40" width="350" height="50" rx="8"/>
+                <text class="lbl" x="262" y="61">AXI-style valid/ready at every boundary</text>
+                <text class="sub" x="262" y="78">transfer ⇔ valid &amp;&amp; ready · stall-safe · no data loss</text>
+
+                <rect class="box" x="460" y="220" width="140" height="56" rx="8"/>
+                <text class="lbl" x="472" y="243">ROM</text>
+                <text class="sub" x="472" y="260">lookup / transform</text>
+
+                <rect class="box" x="640" y="130" width="96" height="146" rx="8"/>
+                <text class="lbl" x="652" y="153">LED /</text>
+                <text class="lbl" x="652" y="170">readout</text>
+                <text class="sub" x="652" y="188">observe</text>
+
+                <path class="wire" d="M94 96 L94 130"/>
+                <path class="wire" d="M94 186 L94 220"/>
+                <path class="wire" d="M164 248 L210 248 L210 158 L250 158"/>
+                <path class="wire" d="M390 158 L460 158"/>
+                <text class="hs" x="398" y="148">v/r</text>
+                <path class="wire" d="M530 186 L530 220"/>
+                <text class="hs" x="538" y="207">v/r</text>
+                <path class="wire" d="M600 248 L640 248"/>
+              </svg>
+              <figcaption>Fig. 1. Data path: FIFO → dual-port RAM → ROM lookup, each hop guarded by valid/ready.</figcaption>
+            </figure>
+            <table class="spec-table">
+              <thead><tr><th scope="col">Block</th><th scope="col">Role</th><th scope="col">Design notes</th></tr></thead>
+              <tbody>
+                <tr><td>FIFO</td><td>Elastic buffering between stages</td><td>Full/empty flags drive ready/valid; no overrun or underrun</td></tr>
+                <tr><td>Dual-port RAM</td><td>Simultaneous read/write storage</td><td>Independent port timing; write-before-read behavior verified</td></tr>
+                <tr><td>ROM</td><td>Lookup table at the pipeline output (data transform)</td><td>Registered output aligned to the handshake pipeline</td></tr>
+                <tr><td>Input conditioning</td><td>2-FF sync + debounce counter + edge detector</td><td>BTN0 start becomes a single-cycle pulse; BTN1 reset stays a level</td></tr>
+                <tr><td>Control FSM</td><td>Sequences load/store operations</td><td>Synchronous, single clock domain, one-hot-friendly encoding</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="implementation">
+            <h2><span class="num">04</span>Implementation</h2>
+            <figure class="figure">
+              <svg viewBox="0 0 760 230" role="img" aria-labelledby="hs-title" xmlns="http://www.w3.org/2000/svg">
+                <title id="hs-title">Timing diagram of the valid/ready handshake: a transfer completes only in cycles where both valid and ready are high. During a two-cycle stall the data word D1 is held stable until the consumer accepts it.</title>
+                <style>
+                  .tlbl { fill: #a4a4a4; font: 500 12px "IBM Plex Mono", monospace; }
+                  .tsig { stroke: #ececec; stroke-width: 1.6; fill: none; }
+                  .tsig-acc { stroke: #999999; stroke-width: 1.6; fill: none; }
+                  .tdata { fill: #1b1b1b; stroke: #383838; }
+                  .tdlbl { fill: #ececec; font: 600 11px "IBM Plex Mono", monospace; }
+                  .txfer { fill: rgba(153,153,153,0.08); }
+                  .tnote { fill: #757575; font: 500 10px "IBM Plex Mono", monospace; }
+                </style>
+                <!-- transfer highlight bands: cycles where valid && ready -->
+                <rect class="txfer" x="180" y="12" width="80" height="188"/>
+                <rect class="txfer" x="420" y="12" width="240" height="188"/>
+
+                <!-- clk -->
+                <text class="tlbl" x="24" y="38">clk</text>
+                <path class="tsig" d="M100,48 L100,26 L140,26 L140,48 L180,48 L180,26 L220,26 L220,48 L260,48 L260,26 L300,26 L300,48 L340,48 L340,26 L380,26 L380,48 L420,48 L420,26 L460,26 L460,48 L500,48 L500,26 L540,26 L540,48 L580,48 L580,26 L620,26 L620,48 L660,48 L660,26 L700,26 L700,48 L740,48"/>
+
+                <!-- valid -->
+                <text class="tlbl" x="24" y="92">valid</text>
+                <path class="tsig-acc" d="M100,102 L180,102 L180,80 L660,80 L660,102 L740,102"/>
+
+                <!-- ready -->
+                <text class="tlbl" x="24" y="142">ready</text>
+                <path class="tsig-acc" d="M100,152 L180,152 L180,130 L260,130 L260,152 L420,152 L420,130 L660,130 L660,152 L740,152"/>
+
+                <!-- data -->
+                <text class="tlbl" x="24" y="184">data</text>
+                <rect class="tdata" x="180" y="168" width="80" height="26" rx="4"/>
+                <text class="tdlbl" x="207" y="185">D0</text>
+                <rect class="tdata" x="260" y="168" width="240" height="26" rx="4"/>
+                <text class="tdlbl" x="368" y="185">D1 (held)</text>
+                <rect class="tdata" x="500" y="168" width="80" height="26" rx="4"/>
+                <text class="tdlbl" x="527" y="185">D2</text>
+                <rect class="tdata" x="580" y="168" width="80" height="26" rx="4"/>
+                <text class="tdlbl" x="607" y="185">D3</text>
+
+                <text class="tnote" x="268" y="222">stall: ready low, D1 must not change</text>
+                <text class="tnote" x="470" y="222">transfers: valid &amp;&amp; ready</text>
+              </svg>
+              <figcaption>Fig. 2. Handshake timing: transfers complete only where <span class="mono">valid &amp;&amp; ready</span>; D1 is held stable through the two-cycle stall.</figcaption>
+            </figure>
+            <ul>
+              <li>
+                <strong>Handshake discipline.</strong> Each stage registers its <span class="mono">valid</span> and
+                data; <span class="mono">ready</span> flows backward. Skid-buffer-style thinking keeps throughput at
+                one transfer per cycle when both sides are willing.
+              </li>
+              <li>
+                <strong>Timing-aware transfer.</strong> The pipeline was designed against the clock: registered
+                boundaries at every block, no long combinational paths through the handshake logic.
+              </li>
+              <li>
+                <strong>Physical bring-up on Arty A7.</strong> Button-driven operation sequences with LED readout,
+                which is exactly why the debounce/synchronizer front end exists: raw button edges reached the FSM as
+                bursts of spurious transitions until inputs were properly conditioned. Operands come from <span class="mono">SW[3:0]</span>
+                and are expanded to 8 bits internally; the engine runs at 100&nbsp;MHz with about a 3-cycle pipeline latency and one
+                output per cycle once the pipeline is full.
+              </li>
+            </ul>
+            <div class="results-grid">
+              <div class="result-cell"><span class="rk">Latency</span><span class="rv">~3 clock cycles</span></div>
+              <div class="result-cell"><span class="rk">Throughput</span><span class="rv">1 output / cycle (after fill)</span></div>
+              <div class="result-cell"><span class="rk">Clock</span><span class="rv">100 MHz</span></div>
+              <div class="result-cell"><span class="rk">Datapath</span><span class="rv">8-bit internal</span></div>
+              <div class="result-cell"><span class="rk">Board</span><span class="rv">Arty A7-100T</span></div>
+            </div>
+          </section>
+
+          <section id="verification">
+            <h2><span class="num">05</span>Verification</h2>
+            <ul>
+              <li>Directed simulation in Vivado driving the FIFO through fill and drain, including full and empty corner cases</li>
+              <li>Waveform inspection of the valid/ready handshake at each boundary, confirming no data is dropped or duplicated inside the pipeline</li>
+              <li>On-hardware validation of the complete engine on the Arty A7: input on switches, processed result on LEDs</li>
+              <li>A self-checking testbench and external <span class="mono">out_ready</span> backpressure are the documented next steps</li>
+            </ul>
+          </section>
+
+          <section id="results">
+            <h2><span class="num">06</span>Results &amp; validation</h2>
+            <p>
+              Validated on the Arty A7. Stalling the producer and consumer independently confirmed the pipeline never
+              dropped or duplicated a transfer, and the FIFO held through its full and empty corner cases. Utilization
+              and timing figures from synthesis are still being collected.
+            </p>
+            <div class="results-grid">
+              <div class="result-cell"><span class="rk">On-board validation</span><span class="rv">Full engine runs on Arty A7</span></div>
+              <div class="result-cell"><span class="rk">Handshake integrity</span><span class="rv">No loss or duplication under independent stalls</span></div>
+              <div class="result-cell"><span class="rk">FIFO corner cases</span><span class="rv">Full and empty verified</span></div>
+              <div class="result-cell"><span class="rk">Resource util (LUT / FF)</span><span class="rv pending">pending synthesis run</span></div>
+              <div class="result-cell"><span class="rk">Fmax</span><span class="rv pending">pending timing report</span></div>
+            </div>
+          </section>
+
+          <section id="learned">
+            <h2><span class="num">07</span>What I learned</h2>
+            <ul>
+              <li>Valid/ready is simple to describe and easy to get subtly wrong. Registering the right signals is everything</li>
+              <li>Back-pressure is a whole-pipeline property; one careless stage breaks the guarantee for all of them</li>
+              <li>Real hardware inputs are hostile: conditioning them is not optional plumbing, it's design</li>
+            </ul>
+            <div class="callout">
+              <strong>Repository:</strong>
+              <a href="https://github.com/Kalash4152/AXI-Style-Pipelined-Memory-Engine-with-Debounced-Control-on-FPGA-FIFO-RAM-ROM-" target="_blank" rel="noopener">
+                github.com/Kalash4152/AXI-Style-Pipelined-Memory-Engine ↗
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-next">
+      <div class="container">
+        <a class="btn btn-ghost" href="gps-anti-jamming.html">← GPS Anti-Jamming</a>
+        <a class="btn btn-primary" href="booth-mac-accelerator.html">Next: Booth MAC Accelerator →</a>
+      </div>
+    </div>
+    <section class="cs-body" id="asic-layout">
+    <div class="container">
+      <h2>Final SKY130A ASIC layout</h2>
+      <p>The AXI memory engine core completed the LibreLane RTL-to-GDS flow at 100 MHz across nine extracted corners. Worst setup slack was +1.071 ns. The open rule decks reported zero DRC and antenna violations, and LVS matched.</p>
+      <figure><a href="../assets/img/projects/axi-engine-klayout.webp"><img src="../assets/img/projects/axi-engine-klayout.webp" style="max-width:100%;max-height:520px" loading="lazy" alt="Final routed layout of the AXI memory engine core"></a><figcaption>Final GDS layout · 109.845 × 120.565 µm.</figcaption></figure>
+    </div>
+  </section>
+  </main>
+
+    <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Kalash Bheda</span>
+      <nav aria-label="Footer">
+        <a href="https://github.com/Kalash4152" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/kalash-bheda/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:kkalash.bheda@gmail.com">Email</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- GSAP, ScrollTrigger & Three.js (for the background if we want it, else just GSAP) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  
+  <!-- Code block syntax highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-verilog.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

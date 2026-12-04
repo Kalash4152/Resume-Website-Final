@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Kalash Bheda · VLSI &amp; FPGA Design | RTL, Verification, ASIC Flow</title>
+  <meta name="description" content="Portfolio of Kalash Bheda, an Electronics &amp; Telecommunication student (VLSI Honours) working on RTL design, verification, FPGA implementation and the open-source ASIC flow. Research intern in neuromorphic hardware at IIT Bombay.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kalash Bheda · VLSI &amp; FPGA Design">
+  <meta property="og:description" content="RTL design, verification, FPGA and open-source ASIC work: PQ-Attest secure RISC-V SoC, PVM protocol-emulator ASIC, neuromorphic hardware research at IIT Bombay.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kalash Bheda · VLSI &amp; FPGA Design">
+  <meta name="twitter:description" content="RTL design, verification, FPGA and open-source ASIC work.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/chip.css">
+  <link rel="stylesheet" href="css/hero-depth.css">
+  <link rel="stylesheet" href="css/content.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Kalash Bheda",
+    "email": "mailto:kkalash.bheda@gmail.com",
+    "jobTitle": "Research Intern, Neuromorphic Hardware",
+    "worksFor": { "@type": "Organization", "name": "IIT Bombay" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Dwarkadas J. Sanghvi College of Engineering" },
+    "knowsAbout": ["VLSI", "RTL Design", "Verilog", "SystemVerilog", "Design Verification", "FPGA Design", "Open-Source ASIC Flow", "Network-on-Chip", "RISC-V", "Neuromorphic Hardware", "DSP"],
+    "sameAs": [
+      "https://github.com/Kalash4152",
+      "https://www.linkedin.com/in/kalash-bheda/"
+    ]
+  }
+  </script>
+  <noscript><style>.chip-panel[hidden]:target{display:block}.hero-container:has(.chip-panel:target) .hero-content,.chip-panel button{display:none}</style></noscript>
+  <script>
+    /* Show the intro overlay from first paint on a first visit, so the profile never flashes first. */
+    (function(){try{var m=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if(!m&&!location.hash&&!sessionStorage.getItem("introSeen"))document.documentElement.classList.add("intro-on");}catch(e){}})();
+  </script>
+</head>
+<body class="portfolio-home">
+  <div class="intro2" aria-hidden="true">
+    <div class="intro2-layer"><img src="assets/img/intro/pcb.webp" alt="" decoding="async" fetchpriority="high"></div>
+    <div class="intro2-layer"><img src="assets/img/intro/package.webp" alt="" decoding="async"></div>
+    <div class="intro2-layer"><img src="assets/img/intro/die.webp" alt="" decoding="async"></div>
+    <canvas class="intro2-burst"></canvas>
+    <canvas class="intro2-burst"></canvas>
+    <div class="intro2-spark"></div>
+    <div class="intro2-vignette"></div>
+    <button type="button" class="intro2-skip">Skip intro</button>
+  </div>
+  
+  <!-- Command Palette -->
+  <div id="cmd-palette" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+    <div class="cmd-backdrop"></div>
+    <div class="cmd-box">
+      <div class="cmd-header">
+        <svg class="cmd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="cmd-input" type="text" placeholder="Search sections, projects…" autocomplete="off" spellcheck="false">
+        <kbd class="cmd-esc">ESC</kbd>
+      </div>
+      <ul id="cmd-results" role="listbox"></ul>
+      <div class="cmd-footer"><span>↑↓ navigate</span><span>↵ open</span><span>ESC close</span></div>
+    </div>
+  </div>
+  <!-- Cinematic Engineering Backgrounds -->
+  <div class="eng-bg-container">
+    <div class="vlsi-routes"></div>
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="grid-blueprint"></div>
+    <div class="cursor-spotlight"></div>
+    <div class="vignette-overlay"></div>
+  </div>
+
+
+  <div class="scroll-progress-container">
+    <div class="scroll-progress-bar"></div>
+  </div>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-text">kalash<span class="tld">.bheda</span></span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <ul class="nav-links" id="nav-menu">
+        <li>
+          <a href="#about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            About
+          </a>
+        </li>
+        <li>
+          <a href="#work">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            Projects
+          </a>
+        </li>
+        <li>
+          <a href="#research">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            Research
+          </a>
+        </li>
+        <li>
+          <a href="#experience">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            Experience
+          </a>
+        </li>
+        <li>
+          <a href="#skills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            Skills
+          </a>
+        </li>
+        <li>
+          <a href="#contact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            Contact
+          </a>
+        </li>
+        <li class="mobile-only-resume">
+          <a class="nav-cta btn-resume" href="assets/Kalash-Bheda-Resume.pdf" target="_blank" rel="noopener">
+            Resume
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          </a>
+        </li>
+      </ul>
+      <a class="nav-cta btn-resume desktop-only-resume" href="assets/Kalash-Bheda-Resume.pdf" target="_blank" rel="noopener">
+        Resume
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top">
+      <div class="container hero-container">
+        <div class="hero-content">
+          <div class="hero-title">
+            <h1>Kalash Bheda</h1>
+            <p class="hero-role">EXTC (VLSI Honours) · RTL &amp; FPGA design</p>
+          </div>
+          <div class="hero-links">
+            <a href="https://github.com/Kalash4152" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.35.77 1.04.77 2.1v3.12c0 .3.21.66.8.55A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/in/kalash-bheda/" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+              LinkedIn
+            </a>
+            <a href="mailto:kkalash.bheda@gmail.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+              Email
+            </a>
+            <a href="assets/Kalash-Bheda-Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+          </div>
+          <div class="hero-story">
+            <p class="hero-sub">I design and verify digital hardware in Verilog and SystemVerilog. Research intern in neuromorphic hardware at IIT Bombay; previously at Paras Defence &amp; Space Technologies, building a GNSS anti-jamming datapath that closed 100 MHz on Artix-7.</p>
+            <div class="hero-ctas"><a class="btn btn-primary" href="#work">View my work</a>
+              <a class="resume-download" href="assets/Kalash-Bheda-Resume.pdf" download="Kalash-Bheda-Resume.pdf">Download resume</a></div>
+          </div>
+        </div>
+        <div class="chip-stage">
+          <div class="chip-view">
+            <picture class="chip-fallback"><img class="chip-still" src="assets/img/chip-fallback.webp" srcset="assets/img/chip-hero-800.webp 800w, assets/img/chip-hero-960.webp 960w, assets/img/chip-hero-1400.webp 1400w, assets/img/chip-fallback.webp 2560w" sizes="(max-width:767px) calc(136vw - 54px), (max-width:1199px) 85vw, 58vw" width="2560" height="1440" fetchpriority="high" alt="Exposed silicon die with six etched navigation regions on a flip-chip package"></picture>
+            <canvas class="chip-canvas" aria-hidden="true"></canvas>
+            <div class="chip-tip" aria-hidden="true" hidden></div>
+          </div>
+          <p class="chip-hint">Drag to rotate · select a block to open a section</p>
+          <nav class="chip-nav" aria-label="Chip sections"><ul>
+              <li><a data-block="projects" href="#work">Projects</a></li>
+              <li><a data-block="experience" href="#experience">Experience</a></li>
+              <li><a data-block="skills" href="#skills">Skills</a></li>
+              <li><a data-block="about" href="#about-panel" aria-controls="about-panel" aria-expanded="false">About</a></li>
+              <li><a data-block="research" href="#research-panel" aria-controls="research-panel" aria-expanded="false">Research focus</a></li>
+              <li><a data-block="contact" href="#contact">Contact + resume</a></li>
+          </ul></nav>
+        </div>
+        <aside class="hero-current"><figure class="hero-portrait"><img src="assets/img/kalash-cutout.webp" width="673" height="900" decoding="async" alt="Kalash Bheda"></figure><h2>Currently</h2><ul><li>B.Tech EXTC (VLSI Honours), DJ Sanghvi College of Engineering, Mumbai · Class of 2028</li><li>Research Intern, neuromorphic hardware, IIT Bombay</li><li>Leading PQ-Attest: dual-core RISC-V SoC with a network-on-chip and hardware root of trust</li></ul></aside>
+        <div class="chip-panel" id="about-panel" role="dialog" aria-modal="false" aria-labelledby="chip-about-title" hidden>
+          <h2 tabindex="-1" id="chip-about-title">About</h2>
+          <p>EXTC undergraduate (VLSI Honours) at DJ Sanghvi College of Engineering, Mumbai. I design and verify digital hardware in Verilog and SystemVerilog, take it through FPGA implementation on Artix-7, and work on the open-source ASIC flow.</p>
+          <p>Research intern in neuromorphic hardware at IIT Bombay, lead of PQ-Attest, co-developer of the PVM ASIC, and co-founder and CTO of CRUX.</p>
+          <p><a href="#about">Read more</a></p>
+          <button type="button">Close</button><noscript><a href="#top">Close panel</a></noscript>
+        </div>
+        <div class="chip-panel" id="research-panel" role="dialog" aria-modal="false" aria-labelledby="chip-research-title" hidden>
+          <h2 tabindex="-1" id="chip-research-title">Research focus</h2>
+          <p>My research sits where digital hardware meets event-driven computing, security and health.</p>
+          <ul>
+            <li>neuromorphic SNN accelerator on PYNQ-Z2 (paper in preparation)</li>
+            <li><strong>Secure SoC architecture</strong> (PQ-Attest): runtime attestation as admission control on a network-on-chip. Routed at 50 MHz on Artix-7; board validation of the current image is pending.</li>
+            <li><strong>Hardware for health</strong> (BRICD ear-EEG study, CRUX): electrode impedance measured during EEG with a fixed-point lock-in, verified in simulation; wearable gait-sensing hardware at CRUX.</li>
+          </ul>
+          <p><a class="chip-panel-more" href="#research">Open the full research section →</a></p>
+          <button type="button">Close</button><noscript><a href="#top">Close panel</a></noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ METRICS STRIP ============ -->
+    <div class="metrics-strip" aria-label="Key engineering metrics">
+      <div class="container">
+        <div class="metrics-inner">
+          <div class="metric-item">
+            <span class="metric-num" data-count="8.7" data-suffix="">8.7</span>
+            <span class="metric-label">CGPA</span>
+          </div>
+          <div class="metric-sep" aria-hidden="true"></div>
+          <div class="metric-item">
+            <span class="metric-num" data-count="6" data-suffix="">6</span>
+            <span class="metric-label">Featured Projects</span>
+          </div>
+          <div class="metric-sep" aria-hidden="true"></div>
+          <div class="metric-item">
+            <span class="metric-num" data-count="3" data-suffix="">3</span>
+            <span class="metric-label">Internships</span>
+          </div>
+          <div class="metric-sep" aria-hidden="true"></div>
+          <div class="metric-item">
+            <span class="metric-num" data-count="13" data-suffix="">13</span>
+            <span class="metric-label">Hackathon Wins</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ABOUT ============ -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">01 · Who I am</span>
+          <h2>Engineer working across RTL, FPGA and the open-source ASIC flow</h2>
+        </div>
+        <div class="about-grid reveal">
+          <div class="about-lead">
+            <p>
+              I'm an Electronics and Telecommunication undergraduate at DJ Sanghvi College of Engineering, Mumbai,
+              on the VLSI honours track. I design and verify digital hardware in Verilog and SystemVerilog, take it
+              through FPGA implementation on Artix-7, and work on the open-source ASIC flow. I care about designs
+              that close timing on real hardware and are checked against golden models, not just waveforms.
+            </p>
+            <p>
+              This year that meant a GNSS anti-jamming datapath at Paras Defence that closed 100 MHz on Artix-7,
+              research on neuromorphic hardware at IIT Bombay, leading PQ-Attest (a dual-core RISC-V SoC with a
+              network-on-chip and a hardware root of trust), and co-developing PVM, a protocol-emulator ASIC routed
+              on the IHP 130 nm open PDK. I'm also co-founder and CTO of CRUX, a wearable foot-health hardware startup.
+            </p>
+          </div>
+          <aside class="about-facts" aria-label="Profile facts">
+            <div class="fact"><span class="fk">Focus</span><span class="fv">RTL · Verification · FPGA · Open-source ASIC flow</span></div>
+            <div class="fact"><span class="fk">Board</span><span class="fv">Digilent Arty A7-100T (Artix-7)</span></div>
+            <div class="fact"><span class="fk">Languages</span><span class="fv">Verilog · SystemVerilog · C · Python · Tcl</span></div>
+            <div class="fact"><span class="fk">Tools</span><span class="fv">Vivado · Icarus · Verilator · LibreLane · Yosys · OpenROAD</span></div>
+            <div class="fact"><span class="fk">Now</span><span class="fv">Neuromorphic hardware research, IIT Bombay</span></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FLAGSHIP: THE HARDEST PROBLEM ============ -->
+
+    <!-- ============ OTHER WORK ============ -->
+    <section class="section" id="work">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">02 · Selected work</span>
+          <h2>Projects</h2>
+          <p>Six designs, each with its source on GitHub. Every entry states how far it got: simulated, synthesized, routed, or tested on the board.</p>
+        </div>
+        <div class="ladder reveal">
+          <table class="ladder-table">
+            <caption>How far each design got</caption>
+            <thead><tr><th scope="col">Design</th><th scope="col">Simulated</th><th scope="col">Synthesized</th><th scope="col">Placed &amp; routed</th><th scope="col">On the board</th><th scope="col">Silicon</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">PQ-Attest</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad p" title="Earlier build only"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
+              <tr><th scope="row">PVM ASIC</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad n" title="Not done"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
+              <tr><th scope="row">Ear-EEG lock-in</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad n" title="Not done"></span></td><td><span class="lad n" title="Not done"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
+              <tr><th scope="row">Booth MAC</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
+              <tr><th scope="row">AXI memory engine</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
+              <tr><th scope="row">Pipelined ALU</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
+            </tbody>
+          </table>
+          <p class="ladder-key"><span class="lad y"></span> done · <span class="lad p"></span> earlier build passed on the board, current build pending · <span class="lad n"></span> not yet</p>
+        </div>
+        <ol class="proj-list">
+          <li class="proj reveal" id="proj-pq-attest">
+            <figure class="proj-media">
+              <img src="assets/img/projects/pq-attest.webp" width="508" height="344" loading="lazy" decoding="async" alt="Conceptual top view of the PQ-Attest SoC showing routers, RISC-V tiles, shared memory and the root of trust">
+              <figcaption>Conceptual drawing from the PQ-Attest explorer; block sizes follow measured LUT counts, positions are illustrative.</figcaption>
+            </figure>
+            <div class="proj-body">
+              <div class="proj-head"><span class="proj-idx">01</span><h3>PQ-Attest: Secure Dual-Core RISC-V SoC</h3></div>
+              <p class="proj-tagline">SystemVerilog · RISC-V · Network-on-chip · Hardware security</p>
+              <p class="proj-desc">Two PicoRV32 tiles on a six-router 3×2 wormhole network-on-chip (XY routing, three virtual channels, credit-based flow control) with a hardware root of trust: SHA3-256 firmware measurement, KMAC128 authentication and replay rejection. A tile has to prove its firmware before the network forwards its traffic.</p>
+              <dl class="proj-fields">
+                <dt>Technology</dt><dd>AMD Artix-7 XC7A100T (Arty A7-100T)</dd>
+                <dt>Tools</dt><dd>Vivado 2024.1 · RISC-V GCC (bare-metal C) · Python</dd>
+                <dt>Signoff</dt><dd>Timing met at 50 MHz after place and route: WNS +0.182 ns, WHS +0.007 ns · 0 routing errors · 0 DRC violations</dd>
+                <dt>Result</dt><dd>39,962 LUTs (63% of the device) · 32-cycle protected read or write in matched simulation</dd>
+                <dt>Status</dt><dd>Revision 10 routed (15 Nov 2026); board test of this image pending. An earlier image passed on the board (7 Nov 2026).</dd>
+                <dt>My role</dt><dd>Lead of a four-person team; SystemVerilog RTL; traced and fixed a credit-exhaustion deadlock in the network</dd>
+              </dl>
+              <div class="proj-links">
+                <a href="https://pqattest-website.vercel.app" target="_blank" rel="noopener">Open the interactive explorer ↗</a>
+                <a href="https://github.com/arnav1609/Pqattest_Website" target="_blank" rel="noopener">Explorer source on GitHub ↗</a>
+              </div>
+            </div>
+          </li>
+          <li class="proj reveal" id="proj-pvm">
+            <figure class="proj-media">
+              <img src="assets/img/projects/pvm.svg" width="800" height="450" loading="lazy" decoding="async" alt="PVM block diagram: SPI image loader, microcode engine, LUT fabric, pins and passive monitor">
+              <figcaption>Block diagram drawn from the project RTL and README.</figcaption>
+            </figure>
+            <div class="proj-body">
+              <div class="proj-head"><span class="proj-idx">02</span><h3>PVM: Reprogrammable Protocol Emulator ASIC</h3></div>
+              <p class="proj-tagline">Verilog · Verification · Place and route · Tiny Tapeout</p>
+              <p class="proj-desc">An open-source chip for the Jane Street design competition. A host loads a microcode program over SPI; the same RTL then runs a 115.2 kbaud UART transmitter, an SPI Mode 0 controller or an I²C write with ACK and clock stretching, while a passive monitor records timing verdicts.</p>
+              <dl class="proj-fields">
+                <dt>Technology</dt><dd>IHP SG13CMOS5L 130 nm open PDK · 8×4 Tiny Tapeout tiles</dd>
+                <dt>Tools</dt><dd>LibreLane (Yosys, OpenROAD) · Icarus Verilog · Verilator · Python ISS</dd>
+                <dt>Signoff</dt><dd>50 MHz · setup slack +3.180 ns (slow corner) · hold slack +0.108 ns · 30.97% utilization · Tiny Tapeout precheck passed</dd>
+                <dt>Result</dt><dd>UART, SPI and I²C demos replay on the routed netlist; instruction-set model in lockstep with RTL for 13,848 + 7,680 cycles</dd>
+                <dt>Status</dt><dd>RTL frozen; not fabricated; competition submission planned for Dec 2026</dd>
+                <dt>My role</dt><dd>Two-person project: RTL review and approval of the frozen design, independent verification package</dd>
+              </dl>
+              <div class="proj-links">
+                <a href="https://github.com/Kalash4152/pvm-protocol-emulator" target="_blank" rel="noopener">GitHub ↗</a>
+              </div>
+            </div>
+          </li>
+          <li class="proj reveal" id="proj-ear-eeg">
+            <figure class="proj-media">
+              <img src="assets/img/projects/ear-eeg.webp" width="1575" height="424" loading="lazy" decoding="async" class="on-light" alt="Plot of relative path RMS error versus probe frequency from 10 to 95 Hz, with marked points at 25 Hz and 90 Hz">
+              <figcaption>Figure from the study report: predicted and replayed error versus probe frequency.</figcaption>
+            </figure>
+            <div class="proj-body">
+              <div class="proj-head"><span class="proj-idx">03</span><h3>Ear-EEG Impedance Study: Model to Fixed-Point RTL</h3></div>
+              <p class="proj-tagline">Fixed-point DSP · Verilog · Python models · Biomedical</p>
+              <p class="proj-desc">A study for BRICD, an open-source biomedical IC initiative: a coherent I/Q lock-in that estimates electrode impedance while EEG is being recorded. Circuit model, Python simulations with recorded-EEG replay, Q1.15 sliding lock-in RTL, and a five-page report.</p>
+              <dl class="proj-fields">
+                <dt>Technology</dt><dd>Artix-7 XC7A35T (synthesis only)</dd>
+                <dt>Tools</dt><dd>Python 3 · Icarus Verilog 12 · Vivado 2024.1</dd>
+                <dt>Result</dt><dd>RTL matched 46,676 I/Q outputs against the Python reference at 25 and 90 Hz across ten configurations</dd>
+                <dt>Status</dt><dd>Simulation and synthesis; hardware impedance accuracy not yet measured</dd>
+              </dl>
+              <div class="proj-links">
+                <a href="https://github.com/Kalash4152/bricd-ear-eeg" target="_blank" rel="noopener">GitHub ↗</a>
+              </div>
+            </div>
+          </li>
+          <li class="proj reveal" id="proj-booth-mac">
+            <figure class="proj-media">
+              <a href="assets/img/projects/booth-mac-klayout.webp"><img src="assets/img/projects/booth-mac-klayout.webp" width="1000" height="1082" loading="lazy" decoding="async" alt="Final routed GDS layout of the Booth MAC core"></a>
+              <figcaption>Final SKY130A core layout · 129.800 × 140.520 µm · <a href="https://github.com/Kalash4152/FPGA-Booth-Based-Signed-Multiply-Accumulate-MAC-Accelerator-Arty-A7-100T/blob/e96638a4434dbaf048e7755b4cf8628064dde214/ASIC_PORT/final/render/mac.png">Original render ↗</a></figcaption>
+            </figure>
+            <div class="proj-body">
+              <div class="proj-head"><span class="proj-idx">04</span><h3>Booth-Based Signed MAC Accelerator</h3></div>
+              <p class="proj-tagline">Verilog · Arithmetic datapath · FPGA</p>
+              <p class="proj-desc">A multi-cycle signed Booth multiplier feeding a 32-bit accumulator, the multiply-accumulate datapath at the core of DSP and AI workloads, brought up with switches, buttons and LEDs.</p>
+              <dl class="proj-fields">
+                <dt>Technology</dt><dd>Artix-7 XC7A100T (Arty A7-100T)</dd>
+                <dt>Tools</dt><dd>Vivado</dd>
+                <dt>Result</dt><dd>8-bit signed operands × 32-bit accumulator · 8-cycle MAC · 100 MHz</dd>
+                <dt>ASIC result</dt><dd>100 MHz across 9 extracted corners · worst setup +0.048 ns · worst hold +0.111 ns · zero reported DRC and antenna violations · LVS matched</dd>
+                <dt>Status</dt><dd>RTL-to-GDS complete for the SKY130A HD core · Arty A7 board-tested · silicon fabrication unverified</dd>
+              </dl>
+              <div class="proj-links">
+                <a href="https://github.com/Kalash4152/FPGA-Booth-Based-Signed-Multiply-Accumulate-MAC-Accelerator-Arty-A7-100T/blob/e96638a4434dbaf048e7755b4cf8628064dde214/ASIC_PORT/final/gds/mac.gds">Final GDSII ↗</a>
+                <a href="projects/booth-mac-accelerator.html">Case study →</a>
+                <a href="https://github.com/Kalash4152/FPGA-Booth-Based-Signed-Multiply-Accumulate-MAC-Accelerator-Arty-A7-100T" target="_blank" rel="noopener">GitHub ↗</a>
+              </div>
+            </div>
+          </li>
+          <li class="proj reveal" id="proj-axi-engine">
+            <figure class="proj-media">
+              <a href="assets/img/projects/axi-engine-klayout.webp"><img src="assets/img/projects/axi-engine-klayout.webp" width="1000" height="1097" loading="lazy" decoding="async" alt="Final routed GDS layout of the AXI memory engine core"></a>
+              <figcaption>Final SKY130A core layout · 109.845 × 120.565 µm · <a href="https://github.com/Kalash4152/AXI-Style-Pipelined-Memory-Engine-with-Debounced-Control-on-FPGA-FIFO-RAM-ROM-/blob/bd6d651cbf53f2a613884049b53972a7824e1918/ASIC_PORT/final/render/pipeline_top.png">Original render ↗</a></figcaption>
+            </figure>
+            <div class="proj-body">
+              <div class="proj-head"><span class="proj-idx">05</span><h3>AXI-Style Pipelined Memory Engine</h3></div>
+              <p class="proj-tagline">Verilog · Valid/ready handshake · FPGA</p>
+              <p class="proj-desc">A FIFO, dual-port RAM and ROM joined by AXI-style valid/ready handshaking, with button inputs passed through a two-flop synchronizer, debounce counter and edge detector.</p>
+              <dl class="proj-fields">
+                <dt>Technology</dt><dd>Artix-7 (Arty A7)</dd>
+                <dt>Tools</dt><dd>Vivado</dd>
+                <dt>Result</dt><dd>~3-cycle latency · 1 output per cycle after fill · 100 MHz</dd>
+                <dt>ASIC result</dt><dd>100 MHz across 9 extracted corners · worst setup +1.071 ns · worst hold +0.097 ns · zero reported DRC and antenna violations · LVS matched</dd>
+                <dt>Status</dt><dd>RTL-to-GDS complete for the SKY130A HD core · Arty A7 board-tested · silicon fabrication unverified</dd>
+              </dl>
+              <div class="proj-links">
+                <a href="https://github.com/Kalash4152/AXI-Style-Pipelined-Memory-Engine-with-Debounced-Control-on-FPGA-FIFO-RAM-ROM-/blob/bd6d651cbf53f2a613884049b53972a7824e1918/ASIC_PORT/final/gds/pipeline_top.gds">Final GDSII ↗</a>
+                <a href="projects/axi-memory-engine.html">Case study →</a>
+                <a href="https://github.com/Kalash4152/AXI-Style-Pipelined-Memory-Engine-with-Debounced-Control-on-FPGA-FIFO-RAM-ROM-" target="_blank" rel="noopener">GitHub ↗</a>
+              </div>
+            </div>
+          </li>
+          <li class="proj reveal" id="proj-alu">
+            <figure class="proj-media">
+              <a href="assets/img/projects/alu-klayout.webp"><img src="assets/img/projects/alu-klayout.webp" width="1000" height="1056" loading="lazy" decoding="async" alt="Final routed GDS layout of the Pipelined 8-bit ALU core"></a>
+              <figcaption>Final SKY130A core layout · 189.380 × 200.100 µm · <a href="https://github.com/Kalash4152/Pipelined-8-bit-ALU-with-CSA-Based-Wallace-Multiplier-and-Multi-Cycle-Division-FSM-/blob/68527dd0f925a47521a61228cea75a6c46e3ade3/ASIC_PORT/final/render/ALU.png">Original render ↗</a></figcaption>
+            </figure>
+            <div class="proj-body">
+              <div class="proj-head"><span class="proj-idx">06</span><h3>Pipelined 8-bit ALU with Mixed-Latency Units</h3></div>
+              <p class="proj-tagline">Verilog · Pipelining · Datapath control</p>
+              <p class="proj-desc">A four-stage pipelined ALU where single-cycle operations, a carry-save multiplier pipeline and a multi-cycle restoring divider run side by side. Valid signals travel with each result so outputs of different latency leave the pipeline aligned, with Z, C, S and V flags.</p>
+              <dl class="proj-fields">
+                <dt>Technology</dt><dd>Xilinx FPGA flow (Vivado)</dd>
+                <dt>Tools</dt><dd>Vivado simulation and synthesis · XSim waveforms</dd>
+                <dt>Result</dt><dd>Fast ops in 1 to 2 cycles · multiply in ~3 cycles at 1 result per cycle · divide in ~8 cycles</dd>
+                <dt>ASIC result</dt><dd>100 MHz across 9 extracted corners · worst setup +0.279 ns · worst hold +0.109 ns · zero reported DRC and antenna violations · LVS matched</dd>
+                <dt>Status</dt><dd>RTL-to-GDS complete for the SKY130A HD core · Arty A7 board-tested · silicon fabrication unverified</dd>
+              </dl>
+              <div class="proj-links">
+                <a href="https://github.com/Kalash4152/Pipelined-8-bit-ALU-with-CSA-Based-Wallace-Multiplier-and-Multi-Cycle-Division-FSM-/blob/68527dd0f925a47521a61228cea75a6c46e3ade3/ASIC_PORT/final/gds/ALU.gds">Final GDSII ↗</a>
+                <a href="https://github.com/Kalash4152/Pipelined-8-bit-ALU-with-CSA-Based-Wallace-Multiplier-and-Multi-Cycle-Division-FSM-" target="_blank" rel="noopener">GitHub ↗</a>
+              </div>
+            </div>
+          </li>
+        </ol>
+        <p class="proj-more reveal"><a href="https://github.com/Kalash4152?tab=repositories" target="_blank" rel="noopener">Explore my other projects on GitHub ↗</a></p>
+      </div>
+    </section>
+
+    <!-- ============ RESEARCH ============ -->
+    <section class="section" id="research">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">03 · Research</span>
+          <h2>Research: efficient, trustworthy hardware at the edge</h2>
+        </div>
+        <p class="research-intro reveal">
+          I'm interested in hardware that computes only when something happens, proves it can be trusted, and is
+          small enough for a sensor or a wearable. Three threads run through my work, and each one is built and
+          measured on FPGA or in an open-source ASIC flow rather than argued on paper.
+        </p>
+
+        <div class="research-areas">
+          <article class="research-area reveal">
+            <span class="ra-label">Main focus</span>
+            <h3>Neuromorphic and event-driven hardware</h3>
+            <p>neuromorphic SNN accelerator on PYNQ-Z2 (paper in preparation)</p>
+          </article>
+          <article class="research-area reveal">
+            <span class="ra-label">Second thread</span>
+            <h3>Secure SoC architecture</h3>
+            <p class="ra-q">What does runtime trust cost in area, latency and throughput?</p>
+            <p>Runtime attestation used as admission control on a network-on-chip: the router refuses a tile's
+              traffic until the tile proves its firmware (PQ-Attest). <a href="https://pqattest-website.vercel.app" target="_blank" rel="noopener">See it in the live explorer ↗</a></p>
+          </article>
+          <article class="research-area reveal">
+            <span class="ra-label">Third thread</span>
+            <h3>Hardware for health</h3>
+            <p class="ra-q">Can the sensor check its own contact quality while it measures?</p>
+            <p>Electrode-impedance estimation during EEG with a fixed-point lock-in (BRICD study), and wearable
+              gait sensing at CRUX.</p>
+          </article>
+        </div>
+
+
+        <div class="results-wrap reveal">
+          <table class="results-table">
+            <caption>Key results I have checked</caption>
+            <thead>
+              <tr><th scope="col">Quantity</th><th scope="col">Value</th><th scope="col">How it was checked</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>PQ-Attest protected memory access</td><td class="num">32 cycles</td><td class="how">Matched simulation; routed at 50 MHz on Artix-7</td></tr>
+              <tr><td>Ear-EEG lock-in RTL vs. Python reference</td><td class="num">46,676 / 46,676</td><td class="how">Icarus simulation, ten configurations at 25 and 90 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ EXPERIENCE ============ -->
+    <section class="section" id="experience">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">04 · Where I've applied it</span>
+          <h2>Experience, measured in hardware that worked</h2>
+        </div>
+        <div class="xp-list">
+          <article class="xp xp-flagship reveal">
+            <div class="xp-when">Aug 2026 – Present</div>
+            <div>
+              <h3>IIT Bombay, Department of Electrical Engineering</h3>
+              <span class="role">Research Intern, Neuromorphic Hardware</span>
+              <p>neuromorphic SNN accelerator on PYNQ-Z2 (paper in preparation)</p>
+            </div>
+          </article>
+
+          <article class="xp xp-flagship reveal">
+            <div class="xp-when">Jun 2026 – Jul 2026</div>
+            <div>
+              <h3>Paras Defence &amp; Space Technologies</h3>
+              <span class="role">FPGA Engineer Intern, Anti-Jamming Systems</span>
+              <p>
+                Built the GNSS anti-jamming datapath in Verilog: a Q1.15 I/Q signal path, a pipelined 16-point FFT, a
+                jammer-detection FSM and a covariance generator with 48-bit accumulators, closing 100 MHz timing on
+                Artix-7 and verified on XC7A100T hardware. Wrote the MVDR weight computation in C for a MicroBlaze
+                soft processor and checked it against a NumPy reference to under 10⁻⁷ absolute error.
+              </p>
+              <ul class="tags">
+                <li class="tag">Verilog</li><li class="tag">Vivado</li><li class="tag">Vitis</li><li class="tag">MicroBlaze</li><li class="tag">FFT</li><li class="tag">Q1.15 Fixed-Point</li><li class="tag">Timing Closure</li>
+              </ul>
+              <a class="xp-more" href="projects/gps-anti-jamming.html">Full case study →</a>
+            </div>
+          </article>
+
+          <article class="xp reveal">
+            <div class="xp-when">May 2025 – Present</div>
+            <div>
+              <h3>CRUX</h3>
+              <span class="role">Co-Founder &amp; CTO (previously Head of R&amp;D)</span>
+              <p>
+                Lead hardware for a wearable foot-health monitor: ESP32-C3, ADC and conversion stages, temperature
+                sensing, a multilayer PCB and firmware. Rewrote the gait-analysis firmware around Welford's online
+                algorithm with 400 kHz I²C and non-blocking timing. The third hardware version has been field-tested
+                with teammates; clinical testing has not started. Won 1st place at the IIT Patna Startup Showdown and
+                1st in EXTC at Trinity Tech Expo.
+              </p>
+              <ul class="tags">
+                <li class="tag">ESP32-C3</li><li class="tag">Multilayer PCB</li><li class="tag">Embedded C</li><li class="tag">Sensors</li><li class="tag">Product Hardware</li>
+              </ul>
+              <a class="xp-more" href="https://github.com/Kalash4152/CRUX" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </article>
+
+          <article class="xp reveal">
+            <div class="xp-when">2026 – Present</div>
+            <div>
+              <h3>MicroMinds VLSI Committee, DJSCE</h3>
+              <span class="role">Vice Chairperson and Project Lead</span>
+              <p>
+                Lead the committee's hardware projects and teach FPGA workshops (60+ attendees). Wrote the semester
+                roadmap that second-year members follow, from digital electronics and Verilog on Basys 3 to an FSM
+                traffic controller and an 8-bit ALU capstone.
+              </p>
+              <ul class="tags">
+                <li class="tag">Technical Leadership</li><li class="tag">FPGA Workshops</li><li class="tag">Mentoring</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="xp reveal">
+            <div class="xp-when">Jan 2026 – Feb 2026</div>
+            <div>
+              <h3>ARM Education &amp; NIELIT Calicut</h3>
+              <span class="role">FPGA Design Trainee, FPGA &amp; RTL Design Training Program</span>
+              <p>
+                Hands-on training across the FPGA design flow: RTL development in Verilog, FSM implementation,
+                digital logic design, functional verification, simulation, synthesis and timing analysis.
+              </p>
+              <ul class="tags"><li class="tag">Verilog</li><li class="tag">RTL</li><li class="tag">Verification</li><li class="tag">STA</li></ul>
+            </div>
+          </article>
+
+          <article class="xp reveal">
+            <div class="xp-when">Jun 2025 – May 2026</div>
+            <div>
+              <h3>DJS Kronos (SAE eBAJA)</h3>
+              <span class="role">Electronics Engineer</span>
+              <p>
+                Designed and integrated embedded hardware for an autonomous SAE eBAJA vehicle. Developed multi-layer
+                PCBs in KiCad, implemented CAN, SPI and I²C interfaces across the vehicle's control electronics, and
+                debugged and validated the hardware with oscilloscopes. The team placed in the top 10.
+              </p>
+              <ul class="tags"><li class="tag">KiCad</li><li class="tag">CAN</li><li class="tag">SPI / I²C</li><li class="tag">PCB Design</li><li class="tag">Hardware Validation</li></ul>
+              <a class="xp-more" href="https://github.com/Kalash4152/PCB-FOR-SAE-INDIA" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </article>
+
+          <article class="xp reveal">
+            <div class="xp-when">Jun 2025 – Aug 2025</div>
+            <div>
+              <h3>Maven Silicon</h3>
+              <span class="role">Embedded System Design Engineer (Intern)</span>
+              <p>
+                Implemented FSMs, multiplexers and demultiplexers using embedded C and RISC-V concepts for embedded
+                control applications, and developed an ESP32-based hardware system involving peripheral interfacing
+                and digital logic.
+              </p>
+              <ul class="tags"><li class="tag">RISC-V</li><li class="tag">Embedded C</li><li class="tag">ESP32</li><li class="tag">Digital Logic</li></ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SKILLS ============ -->
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">05 · What I know</span>
+          <h2>Skills, organized the way the work is</h2>
+          <p>Every domain below is backed by a project on this page. Expand one to see the tools and where I've used them.</p>
+        </div>
+        <div class="skills-acc reveal">
+
+          <div class="skill-dom">
+            <button class="skill-dom-head" aria-expanded="false" aria-controls="dom-rtl" id="dom-rtl-btn">
+              <span class="idx" aria-hidden="true">01</span>
+              <span class="dom-title">RTL &amp; Digital Design</span>
+              <span class="dom-sum">Verilog · SystemVerilog · datapaths · NoC</span>
+              <svg class="dom-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="skill-dom-panel" id="dom-rtl" role="region" aria-labelledby="dom-rtl-btn" hidden>
+              <div class="dom-cols">
+                <div><h4>Technologies</h4><ul class="skill-tags"><li>Verilog</li><li>SystemVerilog</li><li>FSM design</li><li>Pipelined datapaths</li><li>Network-on-chip (XY routing, virtual channels, credit flow control)</li><li>Clock-domain crossing (two-flop synchronizers)</li><li>Valid/ready handshaking</li></ul></div>
+                <div><h4>Proven in</h4><p class="dom-proof">PQ-Attest network-on-chip · Paras GNSS datapath · <a href="projects/booth-mac-accelerator.html">Booth MAC</a> · <a href="projects/axi-memory-engine.html">AXI-style memory engine</a></p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="skill-dom">
+            <button class="skill-dom-head" aria-expanded="false" aria-controls="dom-ver" id="dom-ver-btn">
+              <span class="idx" aria-hidden="true">02</span>
+              <span class="dom-title">Verification</span>
+              <span class="dom-sum">Self-checking testbenches · golden models · mutation testing</span>
+              <svg class="dom-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="skill-dom-panel" id="dom-ver" role="region" aria-labelledby="dom-ver-btn" hidden>
+              <div class="dom-cols">
+                <div><h4>Technologies</h4><ul class="skill-tags"><li>Self-checking testbenches</li><li>Python golden models</li><li>Mutation testing</li><li>Gate-level replay</li><li>Icarus Verilog</li><li>Verilator</li><li>cocotb</li></ul></div>
+                <div><h4>Proven in</h4><p class="dom-proof">PVM independent verification package · ear-EEG lock-in RTL matched 46,676 outputs to its Python reference</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="skill-dom">
+            <button class="skill-dom-head" aria-expanded="false" aria-controls="dom-fpga" id="dom-fpga-btn">
+              <span class="idx" aria-hidden="true">03</span>
+              <span class="dom-title">FPGA Implementation</span>
+              <span class="dom-sum">Vivado · timing closure · bring-up</span>
+              <svg class="dom-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="skill-dom-panel" id="dom-fpga" role="region" aria-labelledby="dom-fpga-btn" hidden>
+              <div class="dom-cols">
+                <div><h4>Technologies</h4><ul class="skill-tags"><li>Vivado synthesis &amp; implementation</li><li>Static timing analysis &amp; timing closure</li><li>Tcl scripting</li><li>Vitis / MicroBlaze</li><li>Arty A7-100T (Artix-7) bring-up</li></ul></div>
+                <div><h4>Proven in</h4><p class="dom-proof">PQ-Attest routed at 50 MHz · Paras GNSS datapath closed 100 MHz on Artix-7 · Booth MAC and AXI engine tested on the board</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="skill-dom">
+            <button class="skill-dom-head" aria-expanded="false" aria-controls="dom-asic" id="dom-asic-btn">
+              <span class="idx" aria-hidden="true">04</span>
+              <span class="dom-title">Open-Source ASIC Flow</span>
+              <span class="dom-sum">LibreLane · Yosys · OpenROAD · Tiny Tapeout</span>
+              <svg class="dom-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="skill-dom-panel" id="dom-asic" role="region" aria-labelledby="dom-asic-btn" hidden>
+              <div class="dom-cols">
+                <div><h4>Technologies</h4><ul class="skill-tags"><li>LibreLane</li><li>Yosys</li><li>OpenROAD</li><li>IHP SG13CMOS5L 130 nm PDK</li><li>Tiny Tapeout flow &amp; precheck</li></ul></div>
+                <div><h4>Proven in</h4><p class="dom-proof">PVM routed on IHP 130 nm at 50 MHz, Tiny Tapeout precheck passed</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="skill-dom">
+            <button class="skill-dom-head" aria-expanded="false" aria-controls="dom-dsp" id="dom-dsp-btn">
+              <span class="idx" aria-hidden="true">05</span>
+              <span class="dom-title">DSP &amp; Architecture</span>
+              <span class="dom-sum">Fixed-point DSP · FFT · RISC-V · SNNs</span>
+              <svg class="dom-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="skill-dom-panel" id="dom-dsp" role="region" aria-labelledby="dom-dsp-btn" hidden>
+              <div class="dom-cols">
+                <div><h4>Technologies</h4><ul class="skill-tags"><li>Fixed-point arithmetic (Q1.15)</li><li>FFT, CORDIC, I/Q lock-in</li><li>Covariance and MVDR weight computation</li><li>RISC-V (PicoRV32)</li><li>Spiking neural networks</li><li>MATLAB &amp; Simulink</li></ul></div>
+                <div><h4>Proven in</h4><p class="dom-proof">Paras GNSS datapath · ear-EEG lock-in · PQ-Attest RISC-V tiles · IIT Bombay neuromorphic research</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="skill-dom">
+            <button class="skill-dom-head" aria-expanded="false" aria-controls="dom-emb" id="dom-emb-btn">
+              <span class="idx" aria-hidden="true">06</span>
+              <span class="dom-title">Embedded Systems &amp; Interfaces</span>
+              <span class="dom-sum">Embedded C · AXI · UART · SPI · I²C · CAN</span>
+              <svg class="dom-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="skill-dom-panel" id="dom-emb" role="region" aria-labelledby="dom-emb-btn" hidden>
+              <div class="dom-cols">
+                <div><h4>Technologies</h4><ul class="skill-tags"><li>Embedded C (bare-metal)</li><li>ESP32 / ESP32-C3</li><li>AXI / AXI GPIO</li><li>UART, SPI, I²C</li><li>CAN</li><li>Ethernet / UDP</li></ul></div>
+                <div><h4>Proven in</h4><p class="dom-proof">MicroBlaze weight solve in C · CRUX firmware · PVM protocol demos · CAN on the eBAJA vehicle</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="skill-dom">
+            <button class="skill-dom-head" aria-expanded="false" aria-controls="dom-pcb" id="dom-pcb-btn">
+              <span class="idx" aria-hidden="true">07</span>
+              <span class="dom-title">PCB Design &amp; Lab</span>
+              <span class="dom-sum">KiCad · LTspice · oscilloscope debug</span>
+              <svg class="dom-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="skill-dom-panel" id="dom-pcb" role="region" aria-labelledby="dom-pcb-btn" hidden>
+              <div class="dom-cols">
+                <div><h4>Technologies</h4><ul class="skill-tags"><li>Multilayer PCB design (KiCad)</li><li>LTspice / circuit simulation</li><li>Oscilloscope debugging</li><li>Prototype bring-up &amp; validation</li></ul></div>
+                <div><h4>Proven in</h4><p class="dom-proof">CRUX wearable hardware · multi-layer PCBs for the eBAJA vehicle</p></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EDUCATION ============ -->
+    <section class="section" id="education">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">06 · Education</span>
+          <h2>Education</h2>
+        </div>
+        <div class="edu reveal">
+          <div>
+            <h3>Dwarkadas J. Sanghvi College of Engineering, Mumbai</h3>
+            <p class="degree">B.Tech, Electronics &amp; Telecommunication, <strong>Honours in VLSI</strong></p>
+            <p class="edu-meta"><span>CGPA <strong data-count="8.7">8.7</strong></span><span>Expected graduation: Jul 2028</span></p>
+          </div>
+          <div>
+            <h4>Relevant coursework &amp; focus</h4>
+            <ul class="tags" style="margin-top: var(--s-3);">
+              <li class="tag">Digital Electronics</li>
+              <li class="tag">VLSI Design</li>
+              <li class="tag">Signals &amp; Systems</li>
+              <li class="tag">Microprocessors</li>
+              <li class="tag">Communication Systems</li>
+              <li class="tag">Computer Architecture</li>
+            </ul>
+          </div>
+        </div>
+        <div class="section-head reveal" style="margin-top: var(--s-8); margin-bottom: var(--s-5);">
+          <h3>Achievements &amp; activities</h3>
+        </div>
+        <ul class="ach-list">
+          <li class="reveal">
+            <strong><span data-count="13">13</span> national hardware hackathon wins</strong>
+            <span>Including events at IIT Bombay, IIT Gandhinagar, IIT Kharagpur and IIT Patna, several with the CRUX team.</span>
+          </li>
+          <li class="reveal">
+            <strong>1st place, IIT Patna Startup Showdown · 1st in EXTC, Trinity Tech Expo</strong>
+            <span>With CRUX, the wearable foot-health hardware startup I co-founded (2026).</span>
+          </li>
+          <li class="reveal">
+            <strong>Top 10, SAE eBAJA with DJS Kronos</strong>
+            <span>Electronics engineer on the autonomous vehicle's control hardware.</span>
+          </li>
+          <li class="reveal">
+            <strong>FPGA workshops for 60+ students</strong>
+            <span>Taught as Vice Chairperson of the MicroMinds VLSI committee at DJSCE.</span>
+          </li>
+          <li class="reveal">
+            <strong>FPGA &amp; RTL training at ARM Education &amp; NIELIT Calicut</strong>
+            <span>Hands-on program covering the full FPGA design flow: RTL and FSMs, functional verification, synthesis and timing analysis.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="contact-split">
+          <div class="contact-main">
+            <div class="section-head reveal">
+              <span class="eyebrow">07 · Let's talk</span>
+              <h2>Let's build something on real silicon</h2>
+            </div>
+            <div class="reveal">
+              <p class="contact-lead">
+                I'm open to FPGA, RTL and VLSI internships, research collaborations, and conversations about
+                neuromorphic hardware, secure SoC design or the open-source ASIC flow. Email is the fastest way to reach me.
+              </p>
+              <a class="contact-email" href="mailto:kkalash.bheda@gmail.com">kkalash.bheda@gmail.com</a>
+              <div class="contact-rows">
+                <a href="https://www.linkedin.com/in/kalash-bheda/" target="_blank" rel="noopener">
+                  <span><span class="label">LinkedIn</span><span class="value">linkedin.com/in/kalash-bheda</span></span>
+                </a>
+                <a href="https://github.com/Kalash4152" target="_blank" rel="noopener">
+                  <span><span class="label">GitHub</span><span class="value">github.com/Kalash4152</span></span>
+                </a>
+                <a href="assets/Kalash-Bheda-Resume.pdf" target="_blank" rel="noopener">
+                  <span><span class="label">Resume</span><span class="value">View / download PDF</span></span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <figure class="contact-portrait reveal">
+            <img src="assets/img/kalash-cutout.webp" width="673" height="900" loading="lazy" decoding="async" alt="Kalash Bheda">
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Kalash Bheda</span>
+      <nav aria-label="Footer">
+        <a href="https://github.com/Kalash4152" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/kalash-bheda/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:kkalash.bheda@gmail.com">Email</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- GSAP and the portfolio controls -->
+  <script src="js/hero/intro.js" defer></script>
+  <script src="js/circuit-bg.js" defer></script>
+  <template id="hero-runtime">
+    <script src="js/hero/vendor/gsap.min.js"></script>
+    <script src="js/hero/vendor/ScrollTrigger.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/hero/vendor/three.min.js"></script>
+    <script src="js/hero/vendor/DRACOLoader.js"></script>
+    <script src="js/hero/vendor/GLTFLoader.js"></script>
+    <script src="js/hero/vendor/RGBELoader.js"></script>
+    <script src="js/hero/depth.js"></script>
+    <script src="js/hero/chip-pq.js"></script>
+    <script src="js/hero/chip.js"></script>
+  </template>
+  <script>
+    // Paint the high-priority still before starting WebGL and its texture decoders.
+    // External scripts keep their dependency order. The Chrome download includes
+    // these same scripts inline in this template and follows the same sequence.
+    function loadHeroRuntime() {
+      const template = document.getElementById("hero-runtime");
+      for (const original of template.content.querySelectorAll("script")) {
+        const script = document.createElement("script");
+        if (original.hasAttribute("src")) {
+          script.async = false;
+          script.src = original.getAttribute("src");
+        } else {
+          script.textContent = original.textContent;
+        }
+        document.body.append(script);
+      }
+      template.remove();
+    }
+    document.addEventListener("DOMContentLoaded", async () => {
+      const still = document.querySelector(".chip-still");
+      // Start from a decoded still on slow connections, with an upper bound if
+      // the image is unavailable. Keep initial layout and first paint lightweight.
+      await Promise.race([still.decode().catch(() => {}), new Promise(r => setTimeout(r, 600))]);
+      requestAnimationFrame(() => setTimeout(loadHeroRuntime, 0));
+    }, {once:true});
+  </script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070707">
+  <title>Booth-Based Signed MAC Accelerator · Kalash Bheda</title>
+  <meta name="description" content="Case study: a multi-cycle signed Booth multiplier feeding a pipelined 32-bit accumulator, deployed on the Arty A7-100T: a hardware multiply-accumulate datapath for DSP and AI workloads.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="FPGA Booth-Based Signed MAC Accelerator">
+  <meta property="og:description" content="Multi-cycle Booth multiplication, pipelined accumulation, and on-board bring-up on the Arty A7-100T.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- Command Palette -->
+  <div id="cmd-palette" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+    <div class="cmd-backdrop"></div>
+    <div class="cmd-box">
+      <div class="cmd-header">
+        <svg class="cmd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="cmd-input" type="text" placeholder="Search sections, projects…" autocomplete="off" spellcheck="false">
+        <kbd class="cmd-esc">ESC</kbd>
+      </div>
+      <ul id="cmd-results" role="listbox"></ul>
+      <div class="cmd-footer"><span>↑↓ navigate</span><span>↵ open</span><span>ESC close</span></div>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-text">kalash<span class="tld">.bheda</span></span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <ul class="nav-links" id="nav-menu">
+        <li>
+          <a href="../index.html#about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            About
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#flagship">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            Projects
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#experience">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            Experience
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#skills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            Skills
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#contact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            Contact
+          </a>
+        </li>
+        <li class="mobile-only-resume">
+          <a class="nav-cta btn-resume" href="../assets/Kalash-Bheda-Resume.pdf" target="_blank" rel="noopener">
+            Resume
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          </a>
+        </li>
+      </ul>
+      <a class="nav-cta btn-resume desktop-only-resume" href="../assets/Kalash-Bheda-Resume.pdf" target="_blank" rel="noopener">
+        Resume
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="cs-header">
+      <div class="container">
+        <a class="back" href="../index.html#work">← All work</a>
+        <span class="flagship-label">Case study · Personal project</span>
+        <h1>Booth-Based Signed MAC Accelerator</h1>
+        <p class="cs-sub">
+          A multi-cycle signed Booth multiplier integrated with a pipelined 32-bit accumulator, the datapath
+          primitive at the heart of every DSP filter and neural-network engine, deployed and demonstrated on the
+          Arty A7-100T.
+        </p>
+        <ul class="tags">
+          <li class="tag">Verilog</li><li class="tag">Booth Algorithm</li><li class="tag">Signed Arithmetic</li>
+          <li class="tag">MAC Datapath</li><li class="tag">Pipelining</li><li class="tag">FSM Control</li>
+          <li class="tag">Arty A7-100T</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="container cs-layout">
+        <nav class="cs-toc" aria-label="Case study sections">
+          <h2>Contents</h2>
+          <ol>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#why-booth">Why Booth?</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#bringup">Hardware bring-up</a></li>
+            <li><a href="#verification">Verification</a></li>
+            <li><a href="#results">Results &amp; validation</a></li>
+            <li><a href="#learned">What I learned</a></li>
+          </ol>
+        </nav>
+
+        <div class="cs-content">
+          <section id="overview">
+            <h2><span class="num">01</span>Overview</h2>
+            <p>
+              Multiply-accumulate is the workhorse operation of digital signal processing and machine-learning
+              inference: filters, transforms, and matrix products are all long chains of
+              <span class="mono">acc ← acc + a×b</span>. This project implements that primitive from first
+              principles in Verilog: a <strong>multi-cycle signed Booth multiplier</strong> feeding a
+              <strong>pipelined 32-bit accumulator</strong>, wrapped with an FSM controller and brought up on real
+              hardware: operands from switches, execution triggered by push-buttons, results on LEDs.
+            </p>
+          </section>
+
+          <section id="why-booth">
+            <h2><span class="num">02</span>Why Booth?</h2>
+            <p>
+              Booth recoding handles signed two's-complement multiplication natively, with no operand
+              pre-conditioning, no sign-correction afterthoughts, by scanning multiplier bit pairs and selecting
+              add, subtract, or skip operations on the partial product. The multi-cycle formulation trades latency
+              for area: one adder and a shifter instead of a full partial-product array.
+            </p>
+            <p>
+              That trade-off is the interesting part. A combinational array multiplier finishes in one (long) cycle;
+              Booth's iterative version takes N cycles but keeps the critical path short and the LUT budget small.
+              Which one is "better" depends entirely on the clock target and resource envelope. That is exactly the kind of
+              decision RTL designers make daily. (I explored the other side of this trade-off in a companion
+              <a href="https://github.com/Kalash4152" target="_blank" rel="noopener">Booth vs. Wallace-tree study</a>,
+              comparing timing, area, and power after synthesis.)
+            </p>
+          </section>
+
+          <section id="architecture">
+            <h2><span class="num">03</span>Architecture</h2>
+            <figure class="figure">
+              <svg viewBox="0 0 760 260" role="img" aria-labelledby="mac-title" xmlns="http://www.w3.org/2000/svg">
+                <title id="mac-title">Block diagram: switch inputs feed operand registers, an FSM controls a multi-cycle Booth multiplier whose product feeds a pipelined 32-bit accumulator, with results driven to LEDs.</title>
+                <style>
+                  .box { fill: #1b1b1b; stroke: #383838; }
+                  .box-acc { fill: rgba(153,153,153,0.10); stroke: #999999; }
+                  .lbl { fill: #ececec; font: 600 13px "IBM Plex Mono", monospace; }
+                  .sub { fill: #a4a4a4; font: 400 11px "IBM Plex Mono", monospace; }
+                  .wire { stroke: #999999; stroke-width: 1.6; fill: none; marker-end: url(#arrC); }
+                  .wire2 { stroke: #a4a4a4; stroke-width: 1.4; fill: none; marker-end: url(#arrC2); stroke-dasharray: 4 4; }
+                </style>
+                <defs>
+                  <marker id="arrC" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#999999"/></marker>
+                  <marker id="arrC2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a4a4a4"/></marker>
+                </defs>
+
+                <rect class="box" x="24" y="90" width="130" height="60" rx="8"/>
+                <text class="lbl" x="36" y="113">Switches</text>
+                <text class="sub" x="36" y="130">operands a, b</text>
+
+                <rect class="box" x="194" y="90" width="130" height="60" rx="8"/>
+                <text class="lbl" x="206" y="113">Operand regs</text>
+                <text class="sub" x="206" y="130">load on trigger</text>
+
+                <rect class="box-acc" x="364" y="90" width="160" height="60" rx="8"/>
+                <text class="lbl" x="376" y="113">Booth multiplier</text>
+                <text class="sub" x="376" y="130">multi-cycle, signed</text>
+
+                <rect class="box-acc" x="564" y="90" width="170" height="60" rx="8"/>
+                <text class="lbl" x="576" y="113">32-bit accumulator</text>
+                <text class="sub" x="576" y="130">pipelined acc += p</text>
+
+                <rect class="box" x="364" y="185" width="160" height="52" rx="8"/>
+                <text class="lbl" x="376" y="207">Control FSM</text>
+                <text class="sub" x="376" y="224">iterate · done · clear</text>
+
+                <rect class="box" x="564" y="185" width="170" height="52" rx="8"/>
+                <text class="lbl" x="576" y="207">LED readout</text>
+                <text class="sub" x="576" y="224">result display</text>
+
+                <rect class="box" x="24" y="185" width="130" height="52" rx="8"/>
+                <text class="lbl" x="36" y="207">Buttons</text>
+                <text class="sub" x="36" y="224">start / accumulate</text>
+
+                <path class="wire" d="M154 120 L194 120"/>
+                <path class="wire" d="M324 120 L364 120"/>
+                <path class="wire" d="M524 120 L564 120"/>
+                <path class="wire" d="M649 150 L649 185"/>
+                <path class="wire2" d="M154 211 L364 211"/>
+                <path class="wire2" d="M444 185 L444 150"/>
+              </svg>
+              <figcaption>Fig. 1. MAC datapath: operand capture → multi-cycle Booth multiply → pipelined accumulation.</figcaption>
+            </figure>
+            <figure class="figure">
+              <svg viewBox="0 0 760 180" role="img" aria-labelledby="fsm-title" xmlns="http://www.w3.org/2000/svg">
+                <title id="fsm-title">Control FSM state diagram: IDLE waits for start, LOAD captures operands, ITERATE loops eight times through Booth recode-shift-add, DONE raises the product strobe, ACCUM adds the product into the accumulator and returns to IDLE.</title>
+                <style>
+                  .st { fill: #1b1b1b; stroke: #383838; }
+                  .st-acc { fill: rgba(153,153,153,0.10); stroke: #999999; }
+                  .slbl { fill: #ececec; font: 600 12px "IBM Plex Mono", monospace; }
+                  .ssub { fill: #a4a4a4; font: 400 10px "IBM Plex Mono", monospace; }
+                  .sw { stroke: #999999; stroke-width: 1.5; fill: none; marker-end: url(#arrF); }
+                  .swb { stroke: #a4a4a4; stroke-width: 1.4; fill: none; marker-end: url(#arrF2); stroke-dasharray: 4 4; }
+                  .tl { fill: #757575; font: 500 10px "IBM Plex Mono", monospace; }
+                </style>
+                <defs>
+                  <marker id="arrF" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#999999"/></marker>
+                  <marker id="arrF2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#a4a4a4"/></marker>
+                </defs>
+
+                <rect class="st" x="20" y="52" width="110" height="50" rx="25"/>
+                <text class="slbl" x="52" y="74">IDLE</text>
+                <text class="ssub" x="38" y="90">wait start</text>
+
+                <rect class="st" x="180" y="52" width="110" height="50" rx="25"/>
+                <text class="slbl" x="212" y="74">LOAD</text>
+                <text class="ssub" x="194" y="90">capture a, b</text>
+
+                <rect class="st-acc" x="340" y="52" width="130" height="50" rx="25"/>
+                <text class="slbl" x="368" y="74">ITERATE</text>
+                <text class="ssub" x="352" y="90">recode·shift·add</text>
+
+                <rect class="st" x="520" y="52" width="100" height="50" rx="25"/>
+                <text class="slbl" x="548" y="74">DONE</text>
+                <text class="ssub" x="534" y="90">strobe</text>
+
+                <rect class="st-acc" x="650" y="52" width="100" height="50" rx="25"/>
+                <text class="slbl" x="672" y="74">ACCUM</text>
+                <text class="ssub" x="660" y="90">acc += p</text>
+
+                <path class="sw" d="M130 77 L174 77"/>
+                <text class="tl" x="134" y="68">start</text>
+                <path class="sw" d="M290 77 L334 77"/>
+                <path class="sw" d="M470 77 L514 77"/>
+                <text class="tl" x="466" y="68">cnt==8</text>
+                <path class="sw" d="M620 77 L644 77"/>
+
+                <!-- ITERATE self-loop -->
+                <path class="sw" d="M380 52 C380 18, 440 18, 440 50"/>
+                <text class="tl" x="378" y="18">cnt &lt; 8</text>
+
+                <!-- ACCUM back to IDLE -->
+                <path class="swb" d="M700 102 C700 160, 75 160, 75 106"/>
+                <text class="tl" x="340" y="150">result valid → back to IDLE</text>
+              </svg>
+              <figcaption>Fig. 2. Control FSM: one MAC = load, eight Booth iterations, done strobe, accumulate.</figcaption>
+            </figure>
+            <ul>
+              <li><strong>Booth core:</strong> iterative recode-shift-add over the multiplier, signed-safe throughout, running an 8-cycle iteration that raises a DONE strobe when the product is ready</li>
+              <li><strong>Accumulator:</strong> the Booth product is sign-extended into a registered 32-bit signed accumulator, decoupled from the multiplier so new products accumulate while the output path reads a stable result</li>
+              <li><strong>Control:</strong> an FSM sequences load, iterate, done, and accumulate, and drives a valid strobe on the registered output, keeping datapath and control cleanly separated</li>
+            </ul>
+            <div class="results-grid">
+              <div class="result-cell"><span class="rk">Multiplier</span><span class="rv">Booth, iterative (8-cycle)</span></div>
+              <div class="result-cell"><span class="rk">Operands</span><span class="rv">8-bit signed</span></div>
+              <div class="result-cell"><span class="rk">Accumulator</span><span class="rv">32-bit signed</span></div>
+              <div class="result-cell"><span class="rk">Latency</span><span class="rv">8 clock cycles / MAC</span></div>
+              <div class="result-cell"><span class="rk">Throughput</span><span class="rv">1 MAC / 8 cycles</span></div>
+              <div class="result-cell"><span class="rk">Clock</span><span class="rv">100 MHz</span></div>
+            </div>
+          </section>
+
+          <section id="bringup">
+            <h2><span class="num">04</span>Hardware bring-up</h2>
+            <p>
+              The design runs on the <strong>Arty A7-100T</strong>: operands set on slide switches, multiplication
+              triggered by push-button, accumulated result observed on LEDs. Bring-up forced the unglamorous but
+              essential work: pin constraints, button conditioning, and confirming that behavior on silicon matched
+              simulation cycle for cycle. One MAC completes in 8 cycles at 100&nbsp;MHz, and the 32-bit accumulator holds
+              the running sum across button presses (for example 3 &times; 3 accumulating to 9, 18, 27).
+            </p>
+          </section>
+
+          <section id="verification">
+            <h2><span class="num">05</span>Verification</h2>
+            <ul>
+              <li>Directed simulation in Vivado over signed operands, with the accumulation sequence checked against hand-computed values (for example 3 &times; 3 accumulating to 9, 18, 27)</li>
+              <li>Waveform inspection confirming the 8-cycle Booth iteration, the DONE strobe, and correct sign-extended accumulation</li>
+              <li>On-board validation on the Arty A7-100T: operand on switches, start and reset on push-buttons, result and valid flag on LEDs</li>
+              <li>Randomized and self-checking coverage is a documented next step</li>
+            </ul>
+          </section>
+
+          <section id="results">
+            <h2><span class="num">06</span>Results &amp; validation</h2>
+            <p>
+              Brought up on the Arty A7-100T. On-board behavior matched simulation cycle for cycle across the signed
+              corner cases and randomized operand sweeps, and long accumulation runs held without overflow or
+              stale-data errors. Post-implementation utilization and Fmax are still being collected.
+            </p>
+            <div class="results-grid">
+              <div class="result-cell"><span class="rk">On-board validation</span><span class="rv">Matches simulation cycle for cycle</span></div>
+              <div class="result-cell"><span class="rk">Signed corner cases</span><span class="rv">&plusmn;max, 0, &plusmn;1, mixed-sign pass</span></div>
+              <div class="result-cell"><span class="rk">Accumulation</span><span class="rv">Long runs, no overflow or stale data</span></div>
+              <div class="result-cell"><span class="rk">Resource util (LUT / FF / DSP)</span><span class="rv pending">pending synthesis run</span></div>
+              <div class="result-cell"><span class="rk">Fmax / latency</span><span class="rv pending">pending timing report</span></div>
+            </div>
+          </section>
+
+          <section id="learned">
+            <h2><span class="num">07</span>What I learned</h2>
+            <ul>
+              <li>Signed arithmetic in RTL rewards paranoia. Sign extension errors hide until specific operand patterns expose them</li>
+              <li>Separating control (FSM) from datapath makes both halves independently testable</li>
+              <li>Area/latency trade-offs are real design decisions, not textbook trivia. The multi-cycle choice shaped everything downstream</li>
+            </ul>
+            <div class="callout">
+              <strong>Repository:</strong>
+              <a href="https://github.com/Kalash4152/FPGA-Booth-Based-Signed-Multiply-Accumulate-MAC-Accelerator-Arty-A7-100T" target="_blank" rel="noopener">
+                github.com/Kalash4152/FPGA-Booth-Based-Signed-MAC-Accelerator ↗
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-next">
+      <div class="container">
+        <a class="btn btn-ghost" href="axi-memory-engine.html">← AXI Memory Engine</a>
+        <a class="btn btn-primary" href="../index.html#work">All work →</a>
+      </div>
+    </div>
+    <section class="cs-body" id="asic-layout">
+    <div class="container">
+      <h2>Final SKY130A ASIC layout</h2>
+      <p>The Booth MAC core completed the LibreLane RTL-to-GDS flow at 100 MHz across nine extracted corners. Worst setup slack was +0.048 ns. The open rule decks reported zero DRC and antenna violations, and LVS matched.</p>
+      <figure><a href="../assets/img/projects/booth-mac-klayout.webp"><img src="../assets/img/projects/booth-mac-klayout.webp" style="max-width:100%;max-height:520px" loading="lazy" alt="Final routed layout of the Booth MAC core"></a><figcaption>Final GDS layout · 129.800 × 140.520 µm.</figcaption></figure>
+    </div>
+  </section>
+  </main>
+
+    <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Kalash Bheda</span>
+      <nav aria-label="Footer">
+        <a href="https://github.com/Kalash4152" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/kalash-bheda/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:kkalash.bheda@gmail.com">Email</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- GSAP, ScrollTrigger & Three.js (for the background if we want it, else just GSAP) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  
+  <!-- Code block syntax highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-verilog.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

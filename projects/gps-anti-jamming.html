@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070707">
+  <title>FPGA GPS Anti-Jamming with MVDR Beamforming · Kalash Bheda</title>
+  <meta name="description" content="Case study: FPGA implementation of a GPS anti-jamming system using adaptive MVDR beamforming: Verilog RTL, 2×2 complex covariance engine, MicroBlaze/AXI hardware-software co-design, Q1.15 fixed-point, and Vivado verification. Internship work at Paras Defence &amp; Space Technologies.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="FPGA GPS Anti-Jamming with Adaptive MVDR Beamforming">
+  <meta property="og:description" content="From RTL covariance engine to MicroBlaze weight computation: a complete FPGA hardware/software pipeline for GPS interference suppression.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!-- Command Palette -->
+  <div id="cmd-palette" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+    <div class="cmd-backdrop"></div>
+    <div class="cmd-box">
+      <div class="cmd-header">
+        <svg class="cmd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="cmd-input" type="text" placeholder="Search sections, projects…" autocomplete="off" spellcheck="false">
+        <kbd class="cmd-esc">ESC</kbd>
+      </div>
+      <ul id="cmd-results" role="listbox"></ul>
+      <div class="cmd-footer"><span>↑↓ navigate</span><span>↵ open</span><span>ESC close</span></div>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-text">kalash<span class="tld">.bheda</span></span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <ul class="nav-links" id="nav-menu">
+        <li>
+          <a href="../index.html#about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            About
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#flagship">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            Projects
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#experience">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            Experience
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#skills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            Skills
+          </a>
+        </li>
+        <li>
+          <a href="../index.html#contact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            Contact
+          </a>
+        </li>
+        <li class="mobile-only-resume">
+          <a class="nav-cta btn-resume" href="../assets/Kalash-Bheda-Resume.pdf" target="_blank" rel="noopener">
+            Resume
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          </a>
+        </li>
+      </ul>
+      <a class="nav-cta btn-resume desktop-only-resume" href="../assets/Kalash-Bheda-Resume.pdf" target="_blank" rel="noopener">
+        Resume
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="cs-header">
+      <div class="container">
+        <a class="back" href="../index.html#work">← All work</a>
+        <span class="flagship-label">Case study · Internship @ Paras Defence &amp; Space Technologies</span>
+        <h1>FPGA-Based GPS Anti-Jamming with Adaptive MVDR Beamforming</h1>
+        <p class="cs-sub">
+          Designing the Verilog RTL and hardware/software pipeline that lets a 2-element antenna array
+          suppress a jammer while preserving a GPS signal buried below the noise floor.
+        </p>
+        <ul class="tags">
+          <li class="tag">Verilog</li><li class="tag">Vivado</li><li class="tag">Vitis</li><li class="tag">MicroBlaze</li>
+          <li class="tag">AXI GPIO</li><li class="tag">Embedded C</li><li class="tag">MVDR</li><li class="tag">Q1.15</li>
+          <li class="tag">Adaptive Beamforming</li><li class="tag">HW/SW Co-Design</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="container cs-layout">
+        <nav class="cs-toc" aria-label="Case study sections">
+          <h2>Contents</h2>
+          <ol>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#problem">Engineering problem</a></li>
+            <li><a href="#architecture">System architecture</a></li>
+            <li><a href="#pipeline">Signal-processing pipeline</a></li>
+            <li><a href="#rtl">RTL modules</a></li>
+            <li><a href="#hwsw">HW/SW partitioning</a></li>
+            <li><a href="#verification">Verification</a></li>
+            <li><a href="#results">Results &amp; validation</a></li>
+            <li><a href="#debugging">Engineering challenges</a></li>
+            <li><a href="#learned">What I learned</a></li>
+          </ol>
+        </nav>
+
+        <div class="cs-content">
+          <section id="overview">
+            <h2><span class="num">01</span>Overview</h2>
+            <p>
+              During my FPGA design internship at <strong>Paras Defence &amp; Space Technologies</strong>, I worked on
+              the FPGA implementation of a GPS anti-jamming system based on <strong>adaptive MVDR (Minimum Variance
+              Distortionless Response) beamforming</strong>. The system uses a 2-element controlled reception pattern
+              antenna (CRPA) concept: by adaptively weighting the signals from two antenna elements, it steers a
+              spatial null toward an interferer while keeping unity gain toward the GPS satellite.
+            </p>
+            <p>My contribution spanned the full hardware/software stack:</p>
+            <ul>
+              <li>Verilog RTL for <strong>GPS and jammer signal generation</strong> and <strong>antenna array modelling</strong></li>
+              <li>A <strong>2×2 complex covariance matrix generator</strong> in RTL</li>
+              <li><strong>MicroBlaze integration over AXI GPIO</strong> for the adaptive weight computation</li>
+              <li><strong>MVDR weight computation in embedded C</strong>, converted to <strong>Q1.15 fixed-point</strong> for the FPGA datapath</li>
+              <li><strong>Vivado testbench verification</strong> of the complete pipeline across multiple interference scenarios</li>
+            </ul>
+            <div class="callout">
+              <strong>Source availability:</strong> this is proprietary defence work at Paras Defence &amp; Space Technologies, so the RTL and firmware cannot be shared publicly. Everything described here, the architecture, engineering decisions, and verification approach, contains no restricted implementation detail.
+            </div>
+          </section>
+
+          <section id="problem">
+            <h2><span class="num">02</span>Engineering problem</h2>
+            <p>
+              A GPS signal arrives at the receiver at roughly <strong>−130&nbsp;dBm, about 20&nbsp;dB below the thermal
+              noise floor</strong>. Spread-spectrum processing gain recovers it, but only up to a point: even a
+              low-power jammer near the L1 band can raise the interference floor enough to break acquisition and
+              tracking entirely. Single-antenna receivers have no spatial dimension to exploit, so filtering can't help
+              when the jammer overlaps the GPS band.
+            </p>
+            <p>
+              An antenna array adds that missing dimension. With two elements, the received signals can be combined
+              with complex weights <span class="mono">w</span> so that the array response has a null in the jammer's
+              direction. The MVDR criterion chooses those weights optimally: <strong>minimize total output power
+              subject to a distortionless constraint toward the desired look direction</strong>:
+            </p>
+            <div class="callout mono">
+              w = R⁻¹a(θ) / (aᴴ(θ) R⁻¹ a(θ))
+              &nbsp;&nbsp;where&nbsp; R: 2×2 spatial covariance matrix, a(θ): steering vector
+            </div>
+            <p>
+              The engineering challenge is doing this <em>continuously, in real time, on an FPGA</em>: estimating the
+              covariance matrix from streaming I/Q samples in fixed-point hardware, solving for the weights, and
+              applying them in the datapath, while keeping every quantization and synchronization detail under control.
+            </p>
+          </section>
+
+          <section id="architecture">
+            <h2><span class="num">03</span>System architecture</h2>
+            <p>
+              The system is a closed adaptive loop split across FPGA fabric and a soft processor. High-rate streaming
+              work (signal generation, covariance accumulation, beamforming) lives in RTL; the low-rate,
+              numerically involved MVDR solve lives on the MicroBlaze in C.
+            </p>
+            <figure class="figure">
+              <svg viewBox="0 0 760 420" role="img" aria-labelledby="arch-title" xmlns="http://www.w3.org/2000/svg">
+                <title id="arch-title">System architecture block diagram: two antenna element models feed GPS plus jammer signal mixers, which feed the 2×2 complex covariance engine in FPGA fabric. The covariance matrix passes over AXI GPIO to the MicroBlaze, which computes MVDR weights in C, quantizes to Q1.15, and returns them to the RTL beamformer that produces the interference-suppressed output.</title>
+                <style>
+                  .box { fill: #1b1b1b; stroke: #383838; rx: 8; }
+                  .box-acc { fill: rgba(153,153,153,0.10); stroke: #999999; }
+                  .lbl { fill: #ececec; font: 600 13px "IBM Plex Mono", monospace; }
+                  .sub { fill: #a4a4a4; font: 400 11px "IBM Plex Mono", monospace; }
+                  .zone { fill: none; stroke: #383838; stroke-dasharray: 6 5; }
+                  .zlbl { fill: #757575; font: 500 11px "IBM Plex Mono", monospace; letter-spacing: 2px; }
+                  .wire { stroke: #999999; stroke-width: 1.6; fill: none; marker-end: url(#arr); }
+                  .wire2 { stroke: #a4a4a4; stroke-width: 1.4; fill: none; marker-end: url(#arr2); }
+                </style>
+                <defs>
+                  <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#999999"/></marker>
+                  <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a4a4a4"/></marker>
+                </defs>
+
+                <!-- FPGA fabric zone -->
+                <rect class="zone" x="16" y="16" width="500" height="388"/>
+                <text class="zlbl" x="30" y="40">FPGA FABRIC (VERILOG RTL)</text>
+
+                <!-- MicroBlaze zone -->
+                <rect class="zone" x="548" y="16" width="196" height="388"/>
+                <text class="zlbl" x="562" y="40">MICROBLAZE (C)</text>
+
+                <!-- Signal sources -->
+                <rect class="box" x="36" y="64" width="150" height="52" rx="8"/>
+                <text class="lbl" x="48" y="86">GPS signal gen</text>
+                <text class="sub" x="48" y="103">C/A-modulated ref</text>
+
+                <rect class="box" x="36" y="140" width="150" height="52" rx="8"/>
+                <text class="lbl" x="48" y="162">Jammer gen</text>
+                <text class="sub" x="48" y="179">interference source</text>
+
+                <!-- Antenna model -->
+                <rect class="box" x="226" y="100" width="150" height="56" rx="8"/>
+                <text class="lbl" x="238" y="122">Antenna model</text>
+                <text class="sub" x="238" y="139">2-element array, phase</text>
+
+                <!-- Covariance -->
+                <rect class="box box-acc" x="226" y="208" width="150" height="60" rx="8"/>
+                <text class="lbl" x="238" y="231">Covariance engine</text>
+                <text class="sub" x="238" y="248">2×2 complex R = E[xxᴴ]</text>
+
+                <!-- Beamformer -->
+                <rect class="box box-acc" x="226" y="320" width="150" height="60" rx="8"/>
+                <text class="lbl" x="238" y="343">MVDR beamformer</text>
+                <text class="sub" x="238" y="360">y = wᴴx · Q1.15</text>
+
+                <!-- AXI GPIO -->
+                <rect class="box" x="416" y="208" width="100" height="60" rx="8"/>
+                <text class="lbl" x="428" y="231">AXI</text>
+                <text class="sub" x="428" y="248">GPIO regs</text>
+
+                <!-- MicroBlaze blocks -->
+                <rect class="box" x="568" y="150" width="156" height="56" rx="8"/>
+                <text class="lbl" x="580" y="172">MVDR solve</text>
+                <text class="sub" x="580" y="189">w = R⁻¹a / aᴴR⁻¹a</text>
+
+                <rect class="box" x="568" y="240" width="156" height="56" rx="8"/>
+                <text class="lbl" x="580" y="262">Q1.15 quantize</text>
+                <text class="sub" x="580" y="279">float → fixed-point</text>
+
+                <!-- Output -->
+                <rect class="box" x="36" y="324" width="150" height="52" rx="8"/>
+                <text class="lbl" x="48" y="346">Clean output</text>
+                <text class="sub" x="48" y="363">jammer nulled</text>
+
+                <!-- Wires -->
+                <path class="wire2" d="M186 90 L206 90 L206 118 L226 118"/>
+                <path class="wire2" d="M186 166 L206 166 L206 138 L226 138"/>
+                <path class="wire" d="M301 156 L301 208"/>
+                <path class="wire" d="M376 238 L416 238"/>
+                <path class="wire" d="M516 238 L536 238 L536 178 L568 178"/>
+                <path class="wire2" d="M646 206 L646 240"/>
+                <path class="wire" d="M568 268 L536 268 L536 296 L301 296 L301 320"/>
+                <path class="wire2" d="M376 128 L396 128 L396 296"/>
+                <path class="wire" d="M226 350 L186 350"/>
+              </svg>
+              <figcaption>Fig. 1. Adaptive loop: RTL handles streaming covariance and beamforming; MicroBlaze solves for weights.</figcaption>
+            </figure>
+          </section>
+
+          <section id="pipeline">
+            <h2><span class="num">04</span>Signal-processing pipeline</h2>
+            <p>The adaptive loop runs in four stages:</p>
+            <ol>
+              <li>
+                <strong>Signal environment modelling.</strong> RTL generators produce the GPS reference and jammer
+                waveforms, and an antenna model applies the element-to-element phase relationships a real 2-element
+                array would see for given arrival angles. This gives a controlled, repeatable test environment for
+                the adaptive algorithm.
+              </li>
+              <li>
+                <strong>Covariance estimation.</strong> The covariance engine accumulates the 2×2 complex spatial
+                covariance matrix <span class="mono">R = E[x·xᴴ]</span> from streaming I/Q samples. Complex
+                multiply-accumulate in fixed-point demands careful bit-growth management: every accumulation
+                lengthens the word, and truncating in the wrong place corrupts the matrix conditioning.
+              </li>
+              <li>
+                <strong>Weight computation.</strong> The accumulated covariance matrix crosses to the MicroBlaze over
+                AXI GPIO. In C, the processor inverts the 2×2 matrix, applies the MVDR formula, and quantizes the
+                complex weights to Q1.15, the format the fabric datapath expects.
+              </li>
+              <li>
+                <strong>Beamforming.</strong> Back in RTL, the weighted sum <span class="mono">y = w₁ᴴx₁ + w₂ᴴx₂</span>
+                is applied to the element streams, forming the null toward the jammer while maintaining the
+                distortionless response toward the GPS look direction.
+              </li>
+            </ol>
+            <div class="callout">
+              <strong>Why Q1.15?</strong> Beamforming weights are normalized, so their real and imaginary parts fit
+              naturally in [−1, 1). Q1.15 uses the full 16-bit dynamic range for exactly that interval, maps directly
+              onto FPGA multipliers, and keeps the quantization error small enough not to blunt the null depth.
+            </div>
+          </section>
+
+          <section id="rtl">
+            <h2><span class="num">05</span>RTL modules</h2>
+            <table class="spec-table">
+              <caption class="sub" style="text-align:left; color: var(--text-3); font-family: var(--font-mono); font-size: 0.78rem; padding-bottom: 8px;">RTL modules I designed and verified</caption>
+              <thead>
+                <tr><th scope="col">Module</th><th scope="col">Function</th><th scope="col">Key design concerns</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GPS signal generator</td>
+                  <td>Produces the desired-signal reference waveform</td>
+                  <td>Spectral correctness, deterministic phase for testability</td>
+                </tr>
+                <tr>
+                  <td>Jammer generator</td>
+                  <td>Produces configurable interference for scenario testing</td>
+                  <td>Power/frequency control across test scenarios</td>
+                </tr>
+                <tr>
+                  <td>Antenna array model</td>
+                  <td>Applies 2-element spatial phase response vs. arrival angle</td>
+                  <td>Phase accuracy, which the whole algorithm depends on</td>
+                </tr>
+                <tr>
+                  <td>Covariance engine</td>
+                  <td>Streaming 2×2 complex covariance accumulation</td>
+                  <td>Complex MAC bit-growth, truncation points, accumulation window</td>
+                </tr>
+                <tr>
+                  <td>MVDR beamformer</td>
+                  <td>Applies Q1.15 complex weights to element streams</td>
+                  <td>Fixed-point rounding, pipeline alignment of both element paths</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              All datapath modules are synchronous, parameterized where practical, and designed to be verified in
+              isolation before pipeline integration.
+            </p>
+          </section>
+
+          <section id="hwsw">
+            <h2><span class="num">06</span>Hardware/software partitioning &amp; MicroBlaze integration</h2>
+            <p>
+              The partitioning decision follows the rates. Covariance accumulation touches every sample,
+              it must be RTL. The MVDR solve happens once per adaptation interval, involves division and would
+              cost significant fabric resources as dedicated hardware, a poor trade at low rates, so it went to
+              software. The result:
+            </p>
+            <table class="spec-table">
+              <thead>
+                <tr><th scope="col">Domain</th><th scope="col">Work</th><th scope="col">Why</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>FPGA fabric (Verilog)</td>
+                  <td>Signal generation, antenna model, covariance accumulation, beamforming</td>
+                  <td>Sample-rate streaming work; parallel complex MACs</td>
+                </tr>
+                <tr>
+                  <td>MicroBlaze (embedded C)</td>
+                  <td>2×2 matrix inversion, MVDR weight solve, Q1.15 quantization</td>
+                  <td>Low-rate, division-heavy numerics; easier to iterate in C</td>
+                </tr>
+                <tr>
+                  <td>AXI GPIO</td>
+                  <td>Covariance matrix up, weights down</td>
+                  <td>Simple, verifiable register-level interface for small transfers</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              The exchange protocol is deliberately simple: the fabric publishes covariance terms through AXI GPIO
+              registers, the MicroBlaze polls, solves, and writes the quantized weights back. For a 2×2 problem the
+              data volume is tiny, so interface simplicity and debuggability beat throughput. A DMA or AXI-Stream
+              interface would be the right upgrade path for larger arrays.
+            </p>
+          </section>
+
+          <section id="verification">
+            <h2><span class="num">07</span>Verification methodology</h2>
+            <figure class="figure">
+              <svg viewBox="0 0 760 240" role="img" aria-labelledby="ver-title" xmlns="http://www.w3.org/2000/svg">
+                <title id="ver-title">Verification flow: an offline golden model produces expected values that are compared against module-level RTL testbench outputs. Passing modules integrate into a full hardware/software pipeline simulation, which is swept across jammer placement and power scenarios.</title>
+                <style>
+                  .vb { fill: #1b1b1b; stroke: #383838; }
+                  .vb-acc { fill: rgba(153,153,153,0.10); stroke: #999999; }
+                  .vb-ok { fill: rgba(184,184,184,0.08); stroke: rgba(184,184,184,0.5); }
+                  .vlbl { fill: #ececec; font: 600 12px "IBM Plex Mono", monospace; }
+                  .vsub { fill: #a4a4a4; font: 400 10px "IBM Plex Mono", monospace; }
+                  .vw { stroke: #999999; stroke-width: 1.5; fill: none; marker-end: url(#arrV); }
+                  .vnote { fill: #757575; font: 500 10px "IBM Plex Mono", monospace; }
+                </style>
+                <defs>
+                  <marker id="arrV" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#999999"/></marker>
+                </defs>
+
+                <rect class="vb" x="24" y="24" width="180" height="54" rx="8"/>
+                <text class="vlbl" x="38" y="46">Golden model</text>
+                <text class="vsub" x="38" y="64">offline float reference</text>
+
+                <rect class="vb" x="24" y="120" width="180" height="54" rx="8"/>
+                <text class="vlbl" x="38" y="142">Module testbench</text>
+                <text class="vsub" x="38" y="160">per RTL block, Vivado</text>
+
+                <rect class="vb-acc" x="290" y="72" width="150" height="54" rx="8"/>
+                <text class="vlbl" x="304" y="94">Compare</text>
+                <text class="vsub" x="304" y="112">bounded Q1.15 error</text>
+
+                <rect class="vb-acc" x="510" y="24" width="226" height="54" rx="8"/>
+                <text class="vlbl" x="524" y="46">HW/SW pipeline sim</text>
+                <text class="vsub" x="524" y="64">covariance → weights → beamform</text>
+
+                <rect class="vb-ok" x="510" y="120" width="226" height="54" rx="8"/>
+                <text class="vlbl" x="524" y="142">Scenario sweeps</text>
+                <text class="vsub" x="524" y="160">jammer angle &amp; power · null forms</text>
+
+                <path class="vw" d="M204 51 L246 51 L246 88 L290 88"/>
+                <path class="vw" d="M204 147 L246 147 L246 110 L290 110"/>
+                <path class="vw" d="M440 92 L474 92 L474 51 L510 51"/>
+                <text class="vnote" x="446" y="80">pass</text>
+                <path class="vw" d="M623 78 L623 120"/>
+
+                <text class="vnote" x="24" y="216">every block passes against golden values in isolation before integration; AXI GPIO register contract verified read/write</text>
+              </svg>
+              <figcaption>Fig. 2. Verification flow: golden-model comparison at module level, then integrated pipeline simulation across interference scenarios.</figcaption>
+            </figure>
+            <ul>
+              <li>
+                <strong>Module-level testbenches</strong> in Vivado for each RTL block. Signal generators checked
+                against expected waveforms, covariance engine checked against golden values computed offline.
+              </li>
+              <li>
+                <strong>Fixed-point validation:</strong> Q1.15 arithmetic results compared against floating-point
+                reference computations to bound quantization error through the datapath.
+              </li>
+              <li>
+                <strong>End-to-end pipeline simulation</strong> of the complete HW/SW chain, covering covariance accumulation
+                through weight application, across <strong>multiple interference scenarios</strong> (varying jammer
+                placement and power) to confirm the adaptive null forms where it should.
+              </li>
+              <li>
+                <strong>Interface verification</strong> of the AXI GPIO exchange: register-level read/write
+                correctness and handshake ordering between fabric and processor.
+              </li>
+            </ul>
+          </section>
+
+          <section id="results">
+            <h2><span class="num">08</span>Results &amp; validation</h2>
+            <p>
+              The pipeline was validated in Vivado simulation. Across the interference scenarios I swept, the adaptive
+              loop placed a spatial null toward the jammer while holding the distortionless response on the GPS look
+              direction, and the Q1.15 datapath tracked the floating-point reference within the bound set during
+              fixed-point validation. The figures below are simulation-level; quantitative results from a full
+              synthesis and on-board run are still being collected.
+            </p>
+            <div class="results-grid">
+              <div class="result-cell"><span class="rk">Null steering</span><span class="rv">Forms toward jammer across swept scenarios (sim)</span></div>
+              <div class="result-cell"><span class="rk">Fixed-point error</span><span class="rv">Within bound vs float reference</span></div>
+              <div class="result-cell"><span class="rk">Resource util (LUT / FF / DSP)</span><span class="rv pending">pending synthesis run</span></div>
+              <div class="result-cell"><span class="rk">Fmax / latency</span><span class="rv pending">pending timing report</span></div>
+              <div class="result-cell"><span class="rk">Measured null depth (dB)</span><span class="rv pending">pending hardware run</span></div>
+            </div>
+          </section>
+
+          <section id="debugging">
+            <h2><span class="num">09</span>Engineering challenges</h2>
+            <p>The debugging that shaped the design, framed as problem, cause, and fix:</p>
+
+            <div class="challenge">
+              <h3>Covariance corrupted under certain signal levels</h3>
+              <dl>
+                <dt>Problem</dt><dd>Fixed-point complex multiply-accumulates silently overflowed or lost precision at some signal levels, corrupting the 2&times;2 covariance matrix.</dd>
+                <dt>Root cause</dt><dd>Unmanaged bit-growth through the complex MAC: each accumulation lengthens the word, and truncating in the wrong place degrades matrix conditioning.</dd>
+                <dt>Investigation</dt><dd>Compared the RTL covariance output against golden values computed offline, then traced precision loss stage by stage through the accumulation.</dd>
+                <dt>Solution</dt><dd>Audited bit-growth at each stage and chose truncation points that preserved conditioning.</dd>
+                <dt>Lesson</dt><dd>In adaptive DSP the algorithm is the easy part; fixed-point scaling discipline decides whether it works.</dd>
+              </dl>
+            </div>
+
+            <div class="challenge">
+              <h3>Fabric and processor disagreed over AXI GPIO</h3>
+              <dl>
+                <dt>Problem</dt><dd>Register-level mismatches between what the fabric published and what the C code read.</dd>
+                <dt>Root cause</dt><dd>Ordering, sign extension, and the packing of complex values did not agree on both sides of the boundary.</dd>
+                <dt>Investigation</dt><dd>Checked the AXI GPIO exchange register by register, verifying read/write correctness and handshake ordering across the fabric and processor.</dd>
+                <dt>Solution</dt><dd>Fixed one exact register contract for packing and sign so both sides matched.</dd>
+                <dt>Lesson</dt><dd>A simple interface is a debuggable interface: at this data volume, inspectability beat throughput.</dd>
+              </dl>
+            </div>
+
+            <div class="challenge">
+              <h3>Q1.15 corner cases showed up as quiet degradation</h3>
+              <dl>
+                <dt>Problem</dt><dd>Fixed-point edge cases surfaced as subtle loss of null depth rather than hard failures, the most dangerous kind of bug in DSP hardware.</dd>
+                <dt>Root cause</dt><dd>Q1.15 has no positive counterpart to &minus;1.0, and rounding versus truncation changes the achieved null depth.</dd>
+                <dt>Investigation</dt><dd>Bounded the datapath against a floating-point reference to expose where quantization changed the outcome.</dd>
+                <dt>Solution</dt><dd>Controlled the rounding and truncation choices through the datapath to keep the error inside the validated bound.</dd>
+                <dt>Lesson</dt><dd>Degradation that hides inside aggregate behavior needs golden-model comparison at every stage to catch.</dd>
+              </dl>
+            </div>
+
+            <div class="challenge">
+              <h3>Correct halves, inconsistent handoff</h3>
+              <dl>
+                <dt>Problem</dt><dd>Individually correct fabric and software produced wrong weights once integrated.</dd>
+                <dt>Root cause</dt><dd>The processor read a covariance snapshot mid-update, so it solved on inconsistent data.</dd>
+                <dt>Investigation</dt><dd>Traced the bad weights back to the covariance handoff timing between fabric and processor.</dd>
+                <dt>Solution</dt><dd>Made the covariance handoff atomic so the solve always saw a consistent snapshot.</dd>
+                <dt>Lesson</dt><dd>Integration bugs live in timing and ownership, not in either half on its own.</dd>
+              </dl>
+            </div>
+          </section>
+
+          <section id="learned">
+            <h2><span class="num">10</span>What I learned</h2>
+            <ul>
+              <li>
+                <strong>Adaptive DSP lives or dies on fixed-point discipline.</strong> The algorithm was proven on
+                paper; every real problem was a quantization, scaling, or synchronization detail.
+              </li>
+              <li>
+                <strong>Partition by rate, not by preference.</strong> The sample-rate/update-rate split between
+                fabric and processor is the cleanest co-design heuristic I know now.
+              </li>
+              <li>
+                <strong>Verification is design.</strong> Golden-model comparison at every stage caught issues that
+                end-to-end simulation alone would have hidden inside aggregate behavior.
+              </li>
+              <li>
+                <strong>Simple interfaces are debuggable interfaces.</strong> AXI GPIO was the right choice at this
+                scale precisely because every transaction could be inspected.
+              </li>
+            </ul>
+            <div class="callout">
+              <strong>Technologies:</strong> Verilog · Xilinx Arty A7 · Vivado · Vitis · MicroBlaze · AXI GPIO ·
+              Embedded C · MVDR / adaptive beamforming · CORDIC · FFT · AGC · DOA estimation · Q1.15 fixed-point ·
+              RTL design · hardware/software co-design
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-next">
+      <div class="container">
+        <a class="btn btn-ghost" href="../index.html#work">← All work</a>
+        <a class="btn btn-primary" href="axi-memory-engine.html">Next: AXI-Style Pipelined Memory Engine →</a>
+      </div>
+    </div>
+  </main>
+
+    <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Kalash Bheda</span>
+      <nav aria-label="Footer">
+        <a href="https://github.com/Kalash4152" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/kalash-bheda/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:kkalash.bheda@gmail.com">Email</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- GSAP, ScrollTrigger & Three.js (for the background if we want it, else just GSAP) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  
+  <!-- Code block syntax highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-verilog.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
