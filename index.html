@@ -291,7 +291,7 @@
               <tr><th scope="row">Ear-EEG lock-in</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad n" title="Not done"></span></td><td><span class="lad n" title="Not done"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
               <tr><th scope="row">Booth MAC</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
               <tr><th scope="row">AXI memory engine</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
-              <tr><th scope="row">Pipelined ALU</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
+              <tr><th scope="row">RISC-V RV32E tile</th><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad y" title="Done"></span></td><td><span class="lad n" title="Not done"></span></td></tr>
             </tbody>
           </table>
           <p class="ladder-key"><span class="lad y"></span> done · <span class="lad p"></span> earlier build passed on the board, current build pending · <span class="lad n"></span> not yet</p>
@@ -408,25 +408,25 @@
               </div>
             </div>
           </li>
-          <li class="proj reveal" id="proj-alu">
+          <li class="proj reveal" id="proj-rv32e">
             <figure class="proj-media">
-              <a href="assets/img/projects/alu-klayout.webp"><img src="assets/img/projects/alu-klayout.webp" width="1000" height="1056" loading="lazy" decoding="async" alt="Final routed GDS layout of the Pipelined 8-bit ALU core"></a>
-              <figcaption>Final SKY130A core layout · 189.380 × 200.100 µm · <a href="https://github.com/Kalash4152/Pipelined-8-bit-ALU-with-CSA-Based-Wallace-Multiplier-and-Multi-Cycle-Division-FSM-/blob/68527dd0f925a47521a61228cea75a6c46e3ade3/ASIC_PORT/final/render/ALU.png">Original render ↗</a></figcaption>
+              <a href="assets/img/projects/rv32e-tile-layout.webp"><img src="assets/img/projects/rv32e-tile-layout.webp" width="1600" height="351" loading="lazy" decoding="async" alt="Final routed SKY130 layout of the 6 by 2 Tiny Tapeout RV32E compute tile"></a>
+              <figcaption>Final routed 6 × 2 Tiny Tapeout layout · <a href="https://github.com/Kalash4152/riscv-cpu-tapeout/blob/5e7fe446621292bde43922d5e212d6123acebc76/docs/rv32e-layout.png">Original render ↗</a></figcaption>
             </figure>
             <div class="proj-body">
-              <div class="proj-head"><span class="proj-idx">06</span><h3>Pipelined 8-bit ALU with Mixed-Latency Units</h3></div>
-              <p class="proj-tagline">Verilog · Pipelining · Datapath control</p>
-              <p class="proj-desc">A four-stage pipelined ALU where single-cycle operations, a carry-save multiplier pipeline and a multi-cycle restoring divider run side by side. Valid signals travel with each result so outputs of different latency leave the pipeline aligned, with Z, C, S and V flags.</p>
+              <div class="proj-head"><span class="proj-idx">06</span><h3>RISC-V RV32E Compute Tile</h3></div>
+              <p class="proj-tagline">RISC-V · Verilog · Tiny Tapeout · RTL-to-GDS</p>
+              <p class="proj-desc">A PicoRV32 CPU runs register-only RV32E firmware and drives a signed Booth MAC, a nine-operation ALU, and a streaming lookup engine. A UART command interface exercises the tile on FPGA.</p>
               <dl class="proj-fields">
-                <dt>Technology</dt><dd>Xilinx FPGA flow (Vivado)</dd>
-                <dt>Tools</dt><dd>Vivado simulation and synthesis · XSim waveforms</dd>
-                <dt>Result</dt><dd>Fast ops in 1 to 2 cycles · multiply in ~3 cycles at 1 result per cycle · divide in ~8 cycles</dd>
-                <dt>ASIC result</dt><dd>100 MHz across 9 extracted corners · worst setup +0.279 ns · worst hold +0.109 ns · zero reported DRC and antenna violations · LVS matched</dd>
-                <dt>Status</dt><dd>RTL-to-GDS complete for the SKY130A HD core · Arty A7 board-tested · silicon fabrication unverified</dd>
+                <dt>Technology</dt><dd>SKY130A HD · 6 × 2 Tiny Tapeout tile · Arty A7-100T FPGA prototype</dd>
+                <dt>Tools</dt><dd>LibreLane 3.0.17 · Vivado XSim · Icarus Verilog · KLayout precheck</dd>
+                <dt>FPGA result</dt><dd>800 of 800 UART replies matched across two physical runs at 20 MHz</dd>
+                <dt>ASIC result</dt><dd>20 MHz across nine extracted corners · worst setup +31.8445 ns · worst hold +0.1087 ns · DRC, LVS, antenna, and Tiny Tapeout prechecks passed</dd>
+                <dt>Status</dt><dd>RTL-to-GDS complete · FPGA board-tested · shuttle acceptance and fabricated-silicon measurements unverified</dd>
               </dl>
               <div class="proj-links">
-                <a href="https://github.com/Kalash4152/Pipelined-8-bit-ALU-with-CSA-Based-Wallace-Multiplier-and-Multi-Cycle-Division-FSM-/blob/68527dd0f925a47521a61228cea75a6c46e3ade3/ASIC_PORT/final/gds/ALU.gds">Final GDSII ↗</a>
-                <a href="https://github.com/Kalash4152/Pipelined-8-bit-ALU-with-CSA-Based-Wallace-Multiplier-and-Multi-Cycle-Division-FSM-" target="_blank" rel="noopener">GitHub ↗</a>
+                <a href="https://github.com/Kalash4152/riscv-cpu-tapeout/releases/download/sky130-6x2-20mhz/tt_um_rv32e_compute.gds">Final GDSII ↗</a>
+                <a href="https://github.com/Kalash4152/riscv-cpu-tapeout" target="_blank" rel="noopener">GitHub ↗</a>
               </div>
             </div>
           </li>
